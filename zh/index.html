@@ -24,21 +24,19 @@ lang: zh
     <span>1. 请选择您的性别</span>
     <div class="gender-select-switch">
       <span>女性</span>
-      <input type="checkbox" id="gender" onclick="fnGenderSelect(this)" /><label
-        for="gender"
-        >Toggle</label
-      >
+      <input type="checkbox" id="gender" aria-label="男性" />
+      <label for="gender"></label>
       <span>男性</span>
     </div>
   </div>
     <div class="tips-contents">
         <div class="tips-title">2. TIP</div>
-        <div>
+        <ul class="tips-list">
             <li>请上传一张清晰展示您脸部的照片以获得准确的结果。</li>
             <li>学习韩国艺人(通行证相 vs 拒之门外相)数据的AI分析您的相亲第一印象！</li>
             <li>请仅将结果用于娱乐。</li>
             <li style="color:red">上传的图像不会保存在任何地方。</li>
-        </div>
+        </ul>
     </div>
   <div class="file-upload">
     <div class="image-upload-wrap">
@@ -46,7 +44,6 @@ lang: zh
         class="file-upload-input"
         type="file"
         onchange="readURL(this);"
-        onclick="$('.file-upload-input').trigger( 'click' )"
         accept="image/*"
       />
       <div class="drag-text">
@@ -78,52 +75,20 @@ lang: zh
         <div id="ad-loading-slot" style="margin-top: 20px; min-height: 100px;"></div>
       </div>
 
-      <!-- 结果显示区域 -->
-      <div id="result-area" style="display: none;">
-        <div class="result-image-wrap">
-          <img id="face-image" src="#" alt="your image" />
-        </div>
-        <p class="result-title" id="result-title"></p>
-        <p class="result-percent" id="result-percent"></p>
-        <div id="label-container" style="display: none;"></div>
-
-        <div id="detail-cta-wrap" class="detail-cta-wrap">
-          <p class="detail-cta-text">📊 想看详细分析吗？</p>
-          <button type="button" id="detail-analysis-btn" class="detail-cta-btn-main" onclick="fnShowDetailModal()">
-            <i class="fas fa-chart-bar"></i>
-            <span>查看详情</span>
-          </button>
-        </div>
-
-        <!-- 结果广告位 -->
-        <div class="result-ad-slot">
-          <ins class="adsbygoogle"
-               style="display:block"
-               data-ad-client="ca-pub-8955182453510440"
-               data-ad-slot="3138863990"
-               data-ad-format="auto"
-               data-full-width-responsive="true"></ins>
-        </div>
-      </div>
-
-      <button type="button" id="save-image-btn" class="save-image-btn" onclick="fnSaveResultImage()">
-        <i class="fas fa-camera"></i>
-        <span class="save-image-text">保存结果图片</span>
-      </button>
-      <div class="image-title-wrap">
-        <button type="button" class="try-again-btn" onclick="removeUpload()">
-          <span class="try-again-text">重試</span>
-        </button>
-      </div>
+      {% include result-area.html
+        ranking="全部结果"
+        detail="查看详情"
+        save="保存结果图片"
+        retry="重試" %}
 
       {% include buy_me_a_coffee.html %} {% include sns_promotion.html %}
     </div>
   </div>
 
   <!-- 详细分析模态框 -->
-  <div id="detail-modal" class="ad-overlay" style="display: none;">
+  <dialog id="detail-modal" class="ad-overlay" aria-labelledby="detail-analysis-btn">
     <div class="ad-overlay-content detail-modal-content">
-      <button type="button" class="modal-close-top" onclick="fnCloseDetailModal()">
+      <button type="button" class="modal-close-top" aria-label="关闭" onclick="fnCloseDetailModal()">
         <i class="fas fa-times"></i>
       </button>
       <div id="modal-ad-wait">
@@ -173,7 +138,7 @@ lang: zh
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   {% include comment_section_zh.html %}
 

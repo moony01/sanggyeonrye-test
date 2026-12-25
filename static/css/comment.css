@@ -198,10 +198,13 @@
 }
 .cmt-info {
   display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 .cmt-user {
+  overflow-wrap: anywhere;
   font-weight: 700;
   color: var(--cmt-text-main);
   font-size: 0.95rem;
@@ -233,6 +236,7 @@
 /* Right Group (Date + Menu) */
 .cmt-right-group {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 8px;
 }
@@ -373,7 +377,7 @@
 }
 
 /* Mobile Responsive */
-@media (max-width: 520px) {
+@media (max-width: 768px) {
   .comment-section-wrapper {
     padding: 0;
     margin: 2rem auto;
@@ -381,6 +385,13 @@
   .input-row {
     flex-direction: column;
     gap: 10px;
+  }
+  .cmt-input,
+  .cmt-select {
+    flex: 0 1 auto;
+    min-height: 42px;
+    padding: 8px 12px;
+    line-height: 1.2;
   }
   .comment-write-card {
     padding: 1.25rem;
@@ -470,6 +481,7 @@
 
 /* Pagination Styles */
 .pagination-container {
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -760,8 +772,15 @@
     .input-row {
         gap: 8px;
     }
-    .cmt-input, .cmt-select, .cmt-textarea {
-        font-size: 0.85rem; /* Smaller text */
+    .cmt-input, .cmt-select {
+        flex: 0 1 auto;
+        min-height: 40px;
+        font-size: 0.85rem;
+        padding: 8px 10px;
+        line-height: 1.2;
+    }
+    .cmt-textarea {
+        font-size: 0.85rem;
         padding: 10px;
     }
     /* Ensure vote items fit or wrap nicely */
@@ -772,6 +791,23 @@
     .vote-label {
         font-size: 1.1rem;
     }
+
+}
+
+@media (max-width: 520px) {
+  .pagination-container {
+    gap: 8px;
+    padding: 12px;
+  }
+  .pagination-container .page-btn {
+    flex-shrink: 0;
+  }
+  .pagination-container .page-numbers {
+    flex-wrap: wrap;
+    justify-content: center;
+    min-width: 0;
+    gap: 4px;
+  }
 }
 
 /* =========================
@@ -885,4 +921,37 @@
     .btn-cancel-reply {
         align-self: flex-end;
     }
+}
+
+.comment-read-error {
+  padding: 1rem;
+  text-align: center;
+}
+
+.comment-read-error p {
+  margin: 0 0 0.75rem;
+}
+
+.comment-unified-card:has(.pagination-read-error:not([hidden])) {
+  overflow: visible;
+}
+
+.pagination-container:has(.pagination-read-error:not([hidden])) {
+  border-radius: 0 0 var(--cmt-radius-lg) var(--cmt-radius-lg);
+}
+
+.pagination-read-error {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  z-index: 2;
+  background: var(--cmt-bg);
+  border: 1px solid var(--cmt-border);
+  border-radius: var(--cmt-radius-md);
+  box-shadow: var(--cmt-shadow-md);
+}
+
+.pagination-read-error-below {
+  inset-block-start: 100%;
+  inset-block-end: auto;
 }

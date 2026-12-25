@@ -32,16 +32,16 @@
   "shortcuts": [
     {
       "name": "상견례 얼굴상",
-      "url": "https://moony01.com/sanggyeonrye-test/"
+      "url": "./"
     }
   ],
   "related_applications": [],
-  "start_url": "/sanggyeonrye-test/",
+  "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",
   "theme_color": "#D4A5A5",
   "background_color": "#FFF5F5",
   "description": "AI가 판정하는 상견례 얼굴상 테스트",
-  "scope": "/sanggyeonrye-test/",
+  "scope": "./",
   "iarc_rating_id": "e58c174a-81d2-5c3c-32cc-34b8de4a52e9"
 }

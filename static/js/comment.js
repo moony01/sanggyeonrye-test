@@ -33,7 +33,7 @@ const commentCountElement = null;
 
 // 대댓글 관련 전역 변수
 let replyingToId = null;       // 현재 답글 대상 댓글 ID
-let replyingToNickname = null; // 현재 답글 대상 닉네임
+let replyTrigger = null;
 
 // 다국어 메시지 사전
 const MESSAGES = {
@@ -57,6 +57,15 @@ const MESSAGES = {
     reply: "답글",
     reply_to: "{nickname}님에게 답글",
     cancel_reply: "취소",
+    more_options: "댓글 옵션 더보기",
+    edit: "수정",
+    delete: "삭제",
+    previous_page: "이전 페이지",
+    next_page: "다음 페이지",
+    empty_list: "아직 댓글이 없습니다. 가장 먼저 분석 결과를 공유해 보세요!",
+    comments_read_error: "댓글을 불러오지 못했습니다.",
+    replies_read_error: "답글을 불러오지 못했습니다.",
+    retry_read: "다시 시도",
   },
   en: {
     vote_success: "Voted for {agency}! Thank you.",
@@ -79,6 +88,15 @@ const MESSAGES = {
     reply: "Reply",
     reply_to: "Reply to {nickname}",
     cancel_reply: "Cancel",
+    more_options: "More comment options",
+    edit: "Edit",
+    delete: "Delete",
+    previous_page: "Previous page",
+    next_page: "Next page",
+    empty_list: "No comments yet. Be the first to share your analysis result!",
+    comments_read_error: "Could not load comments.",
+    replies_read_error: "Could not load replies.",
+    retry_read: "Retry",
   },
   ja: {
     vote_success: "{agency}に投票しました！ありがとうございます。",
@@ -100,6 +118,15 @@ const MESSAGES = {
     reply: "返信",
     reply_to: "{nickname}さんへの返信",
     cancel_reply: "キャンセル",
+    more_options: "コメントのその他の操作",
+    edit: "編集",
+    delete: "削除",
+    previous_page: "前のページ",
+    next_page: "次のページ",
+    empty_list: "まだコメントがありません。最初に分析結果を共有しましょう！",
+    comments_read_error: "コメントを読み込めませんでした。",
+    replies_read_error: "返信を読み込めませんでした。",
+    retry_read: "再試行",
   },
   zh: {
     vote_success: "已给{agency}投票！谢谢。",
@@ -121,6 +148,15 @@ const MESSAGES = {
     reply: "回复",
     reply_to: "回复 {nickname}",
     cancel_reply: "取消",
+    more_options: "更多评论选项",
+    edit: "编辑",
+    delete: "删除",
+    previous_page: "上一页",
+    next_page: "下一页",
+    empty_list: "暂无评论。快来分享你的分析结果吧！",
+    comments_read_error: "无法加载评论。",
+    replies_read_error: "无法加载回复。",
+    retry_read: "重试",
   },
   es: {
     vote_success: "¡Votado por {agency}! Gracias.",
@@ -206,6 +242,15 @@ const MESSAGES = {
     reply: "Balas",
     reply_to: "Balas ke {nickname}",
     cancel_reply: "Batal",
+    more_options: "Opsi komentar lainnya",
+    edit: "Edit",
+    delete: "Hapus",
+    previous_page: "Halaman sebelumnya",
+    next_page: "Halaman berikutnya",
+    empty_list: "Belum ada komentar. Jadilah yang pertama membagikan hasil analisis Anda!",
+    comments_read_error: "Komentar tidak dapat dimuat.",
+    replies_read_error: "Balasan tidak dapat dimuat.",
+    retry_read: "Coba lagi",
   },
   vi: {
     vote_success: "Đã chọn {agency}!",
@@ -224,9 +269,18 @@ const MESSAGES = {
     fail: "Lỗi.",
     vote_limit: "Bạn đã bình chọn 3 lần hôm nay! Hãy quay lại vào ngày mai.",
     vote_remain: "Đã bình chọn! (Còn lại {count} lần hôm nay)",
-    reply: "Tra loi",
-    reply_to: "Tra loi {nickname}",
-    cancel_reply: "Huy",
+    reply: "Trả lời",
+    reply_to: "Trả lời {nickname}",
+    cancel_reply: "Hủy",
+    more_options: "Thêm tùy chọn bình luận",
+    edit: "Chỉnh sửa",
+    delete: "Xóa",
+    previous_page: "Trang trước",
+    next_page: "Trang sau",
+    empty_list: "Chưa có bình luận nào. Hãy là người đầu tiên chia sẻ kết quả của bạn!",
+    comments_read_error: "Không tải được bình luận.",
+    replies_read_error: "Không tải được câu trả lời.",
+    retry_read: "Thử lại",
   },
   // Fallback for others (simple English map)
   pl: {
@@ -361,62 +415,131 @@ function t(key, params = {}) {
  * - 비밀번호 제외하고 조회
  */
 const ITEMS_PER_PAGE = 10;
-let currentPage = 1;
+let commentRequest = 0;
+let hasCommentPage = false;
 
-/**
- * [Async] 댓글 목록 조회
- * - created_at 내림차순 정렬
- * - 페이징 적용 (10개씩)
- */
-async function fetchComments(page = 1) {
-  // [UI TEST] 더미 데이터 모드
-  // 테스트 시 아래 주석을 풀고 return을 활성화하세요.
-  /*
-    const DUMMY_DATA = [
-        { id: 101, nickname: '프리패스짱', content: '제 얼굴이 프리패스상이라니 너무 기뻐요! ㅋㅋㅋ 완전 신기방기', created_at: new Date().toISOString(), face_type: 'FREEPASS' },
-        { id: 102, nickname: '문전박대ㅠ', content: '문전박대상이래요... 장인어른이 걱정됩니다 ㅠㅠ', created_at: new Date(Date.now() - 86400000).toISOString(), face_type: 'MOONJEON' },
-    ];
+async function fetchComments(page = 1, pageButton = null) {
+  const list = document.getElementById("comment-list");
+  if (!list) return;
 
-    console.log('🧪 [테스트 모드] 더미 데이터 렌더링');
-    const start = (page - 1) * ITEMS_PER_PAGE;
-    const end = start + ITEMS_PER_PAGE;
-    const pagedDummy = DUMMY_DATA.slice(start, end);
-    
-    renderComments(pagedDummy);
-    renderPagination(DUMMY_DATA.length, page);
-    return; 
-    */
+  const request = ++commentRequest;
+  const from = (page - 1) * ITEMS_PER_PAGE;
+  const to = from + ITEMS_PER_PAGE - 1;
+  const client = getSupabase();
 
-  getSupabase();
-  const listEl = document.getElementById("comment-list");
-  if (!supabaseClient || !listEl) return;
-
+  let comments, count;
   try {
-    currentPage = page;
-    const from = (page - 1) * ITEMS_PER_PAGE;
-    const to = from + ITEMS_PER_PAGE - 1;
-
-    const { data, error, count } = await supabaseClient
+    if (!client) throw new Error("Comments client unavailable");
+    const response = await client
       .from("sgt_comments")
       .select("id, created_at, nickname, content, face_type, parent_id", {
         count: "exact",
       })
-      .is("parent_id", null) // 원댓글만 페이징 대상
+      .is("parent_id", null)
       .order("created_at", { ascending: false })
       .range(from, to);
 
-    if (error) throw error;
+    if (response.error || !Array.isArray(response.data) || !Number.isInteger(response.count)) {
+      throw new Error("Comments response unavailable");
+    }
+    comments = response.data;
+    count = response.count;
+  } catch {
+    if (request === commentRequest) showCommentReadError(page, "comments_read_error", pageButton);
+    return;
+  }
 
-    // 전체 댓글 수 업데이트
-    const countEl = document.getElementById("comment-count");
-    if (countEl) countEl.innerText = count || 0;
+  if (request !== commentRequest) return;
 
-    renderComments(data);
-    renderPagination(count, page);
-  } catch (err) {
-    console.error("❌ 댓글 불러오기 실패:", err);
+  let replies = [];
+  if (comments.length) {
+    try {
+      const response = await client
+        .from("sgt_comments")
+        .select("id, created_at, nickname, content, face_type, parent_id")
+        .in("parent_id", comments.map((comment) => comment.id))
+        .order("created_at", { ascending: true });
+
+      if (response.error || !Array.isArray(response.data)) {
+        throw new Error("Replies response unavailable");
+      }
+      replies = response.data;
+    } catch {
+      if (request !== commentRequest) return;
+      if (!hasCommentPage) renderCommentPage(comments, [], count, page);
+      showCommentReadError(page, "replies_read_error", pageButton);
+      return;
+    }
+  }
+
+  if (request !== commentRequest) return;
+
+  const active = document.activeElement;
+  const fromRetry = active === document.getElementById("comment-read-retry");
+  const focusedPagination = active.closest("#pagination-container");
+  renderCommentPage(comments, replies, count, page);
+  document.getElementById("comment-read-error").hidden = true;
+  document.getElementById("comment-read-message").textContent = "";
+
+  if (fromRetry || (focusedPagination && (!active.isConnected || active.disabled))) {
+    const currentButton = document.querySelector('#pagination-container [aria-current="page"]');
+    (pageButton && currentButton ? currentButton : list).focus({ preventScroll: true });
   }
 }
+
+function renderCommentPage(comments, replies, count, page) {
+  document.getElementById("comment-count").textContent = count;
+  renderComments(comments, replies);
+  renderPagination(count, page);
+  hasCommentPage = true;
+}
+
+function showCommentReadError(page, message, pageButton) {
+  const error = document.getElementById("comment-read-error");
+  const retry = document.getElementById("comment-read-retry");
+  const restoreFocus = document.activeElement === retry;
+  const list = document.getElementById("comment-list");
+  const pagination = document.getElementById("pagination-container");
+
+  retry.textContent = t("retry_read");
+  retry.onclick = () => fetchComments(page, pageButton);
+  error.classList.toggle("pagination-read-error", Boolean(pageButton));
+  if (pageButton) {
+    if (error.parentElement !== pagination) pagination.append(error);
+  } else {
+    list.before(error);
+  }
+  error.hidden = false;
+  document.getElementById("comment-read-message").textContent = t(message);
+  if (pageButton) positionPaginationError(error, pageButton);
+  if (restoreFocus) retry.focus({ preventScroll: true });
+}
+
+function positionPaginationError(error, pageButton) {
+  const viewport = window.visualViewport;
+  const top = viewport?.offsetTop ?? 0;
+  const bottom = top + (viewport?.height ?? window.innerHeight);
+  const pager = error.parentElement;
+  const pagination = pager.getBoundingClientRect();
+  const height = error.getBoundingClientRect().height;
+  const above = pagination.top - top;
+  const below = bottom - pagination.bottom;
+
+  error.classList.toggle("pagination-read-error-below", below >= height || (above < height && below > above));
+
+  const notice = error.getBoundingClientRect();
+  // In a wrapped pager, other page numbers can already sit outside the viewport.
+  const button = (pager.querySelector(".page-btn:focus") || pageButton)?.getBoundingClientRect() ?? notice;
+  const start = Math.min(notice.top, button.top);
+  const end = Math.max(notice.bottom, button.bottom);
+  const offset = end > bottom ? Math.ceil(end - bottom) : Math.min(0, Math.floor(start - top));
+  if (offset) window.scrollBy({ top: offset, behavior: "instant" });
+}
+
+window.addEventListener("resize", () => {
+  const error = document.querySelector(".pagination-read-error:not([hidden])");
+  if (error) positionPaginationError(error);
+});
 
 /**
  * 페이징 UI 렌더링
@@ -424,10 +547,12 @@ async function fetchComments(page = 1) {
 function renderPagination(totalCount, page) {
   const paginationEl = document.getElementById("pagination-container");
   const numbersEl = document.getElementById("page-numbers");
+  if (!paginationEl || !numbersEl) return;
+
   const prevBtn = paginationEl.querySelector(".prev");
   const nextBtn = paginationEl.querySelector(".next");
-
-  if (!paginationEl || !numbersEl) return;
+  prevBtn.setAttribute("aria-label", t("previous_page"));
+  nextBtn.setAttribute("aria-label", t("next_page"));
 
   const totalPages = Math.ceil(totalCount / ITEMS_PER_PAGE);
 
@@ -435,9 +560,10 @@ function renderPagination(totalCount, page) {
   if (totalPages <= 1) {
     if (totalCount === 0) {
       paginationEl.style.display = "none";
+      numbersEl.replaceChildren();
     } else {
       paginationEl.style.display = "flex";
-      numbersEl.innerHTML = `<button class="page-btn active">1</button>`;
+      numbersEl.innerHTML = `<button type="button" class="page-btn active" aria-current="page">1</button>`;
       prevBtn.disabled = true;
       nextBtn.disabled = true;
     }
@@ -451,8 +577,8 @@ function renderPagination(totalCount, page) {
   nextBtn.disabled = page === totalPages;
 
   // 이벤트 리스너 재할당
-  prevBtn.onclick = () => fetchComments(page - 1);
-  nextBtn.onclick = () => fetchComments(page + 1);
+  prevBtn.onclick = () => fetchComments(page - 1, prevBtn);
+  nextBtn.onclick = () => fetchComments(page + 1, nextBtn);
 
   // 페이지 번호 생성 (최대 5개 표시 알고리즘)
   let startPage = Math.max(1, page - 2);
@@ -467,50 +593,34 @@ function renderPagination(totalCount, page) {
 
   // 첫 페이지로 가는 버튼
   if (startPage > 1) {
-    html += `<button class="page-btn" onclick="fetchComments(1)">1</button>`;
+    html += `<button class="page-btn" onclick="fetchComments(1, this)">1</button>`;
     if (startPage > 2) html += `<span class="page-dots">...</span>`;
   }
 
   for (let i = startPage; i <= endPage; i++) {
-    const isActive = i === page ? "active" : "";
-    html += `<button class="page-btn ${isActive}" onclick="fetchComments(${i})">${i}</button>`;
+    const current = i === page;
+    html += `<button type="button" class="page-btn${current ? " active" : ""}"${current ? ' aria-current="page"' : ""} onclick="fetchComments(${i}, this)">${i}</button>`;
   }
 
   // 마지막 페이지로 가는 버튼
   if (endPage < totalPages) {
     if (endPage < totalPages - 1) html += `<span class="page-dots">...</span>`;
-    html += `<button class="page-btn" onclick="fetchComments(${totalPages})">${totalPages}</button>`;
+    html += `<button class="page-btn" onclick="fetchComments(${totalPages}, this)">${totalPages}</button>`;
   }
 
   numbersEl.innerHTML = html;
 }
 
-async function renderComments(comments) {
+function renderComments(comments, replies) {
   const listEl = document.getElementById("comment-list");
 
-  if (!comments || comments.length === 0) {
-    if (listEl) {
-      listEl.innerHTML = `
-                <div class="empty-state">
-                    <span class="empty-icon">💬</span>
-                    <p>아직 댓글이 없습니다.<br>가장 먼저 <strong>분석 결과</strong>를 공유해보세요!</p>
-                </div>`;
-    }
+  if (comments.length === 0) {
+    listEl.innerHTML = `
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">💬</span>
+        <p>${t("empty_list")}</p>
+      </div>`;
     return;
-  }
-
-  // 원댓글 ID 목록
-  const parentIds = comments.map((c) => c.id);
-
-  // 대댓글 조회
-  let replies = [];
-  if (parentIds.length > 0) {
-    const { data: replyData } = await supabaseClient
-      .from("sgt_comments")
-      .select("id, created_at, nickname, content, face_type, parent_id")
-      .in("parent_id", parentIds)
-      .order("created_at", { ascending: true });
-    replies = replyData || [];
   }
 
   // 대댓글을 parent_id별로 그룹화
@@ -551,7 +661,7 @@ function renderSingleComment(comment, isReply = false) {
 
   const replyBtn = !isReply
     ? `
-        <button class="btn-reply" onclick="startReply(${comment.id}, '${escapeHtml(comment.nickname)}')">
+        <button class="btn-reply" onclick="startReply(${comment.id}, this)">
             <i class="fa-solid fa-reply"></i> ${t("reply")}
         </button>`
     : "";
@@ -568,15 +678,15 @@ function renderSingleComment(comment, isReply = false) {
             <div class="cmt-right-group">
                 <span class="cmt-date">${dateStr}</span>
                 <div class="more-menu-container">
-                    <button class="btn-more" onclick="toggleMenu(${comment.id}, event)" aria-label="댓글 옵션 더보기">
+                    <button class="btn-more" onclick="toggleMenu(${comment.id}, event)" aria-label="${t("more_options")}">
                         <i class="fa-solid fa-ellipsis-vertical"></i>
                     </button>
                     <div id="menu-${comment.id}" class="more-dropdown">
-                        <button onclick="handleEdit(${comment.id}, '${escapeHtml(comment.content)}')">
-                            <i class="fa-solid fa-pen"></i> 수정
+                        <button onclick="handleEdit(${comment.id}, this.closest('.comment-item').querySelector('.cmt-text').textContent)">
+                            <i class="fa-solid fa-pen" aria-hidden="true"></i> ${t("edit")}
                         </button>
                         <button onclick="handleDelete(${comment.id})">
-                            <i class="fa-solid fa-trash"></i> 삭제
+                            <i class="fa-solid fa-trash" aria-hidden="true"></i> ${t("delete")}
                         </button>
                     </div>
                 </div>
@@ -600,15 +710,16 @@ function renderReplies(replies) {
 /**
  * 답글 작성 시작
  */
-function startReply(parentId, nickname) {
+function startReply(parentId, trigger) {
   replyingToId = parentId;
-  replyingToNickname = nickname;
+  replyTrigger = trigger;
+  const nickname = trigger.closest(".comment-item").querySelector(".cmt-user").textContent;
 
   // 답글 표시 UI 업데이트
   const replyIndicator = document.getElementById("reply-indicator");
   if (replyIndicator) {
     replyIndicator.innerHTML = `
-            <span>${t("reply_to", { nickname: nickname })}</span>
+            <span>${escapeHtml(t("reply_to", { nickname }))}</span>
             <button onclick="cancelReply()" class="btn-cancel-reply">
                 <i class="fa-solid fa-xmark"></i> ${t("cancel_reply")}
             </button>`;
@@ -623,14 +734,21 @@ function startReply(parentId, nickname) {
 /**
  * 답글 취소
  */
-function cancelReply() {
+function cancelReply(restoreFocus = true) {
+  const parentId = replyingToId;
+  const trigger = replyTrigger;
   replyingToId = null;
-  replyingToNickname = null;
+  replyTrigger = null;
 
   const replyIndicator = document.getElementById("reply-indicator");
   if (replyIndicator) {
     replyIndicator.innerHTML = "";
     replyIndicator.style.display = "none";
+  }
+
+  if (restoreFocus && trigger) {
+    const replacement = document.getElementById(`comment-${parentId}`)?.querySelector(".btn-reply");
+    (trigger.isConnected ? trigger : replacement || document.getElementById("cmt-content")).focus();
   }
 }
 
@@ -769,7 +887,7 @@ async function postComment() {
     document.getElementById("cmt-facetype").value = "unknown";
 
     // 답글 상태 초기화
-    cancelReply();
+    cancelReply(false);
 
     alert(t("post_success"));
     fetchComments();

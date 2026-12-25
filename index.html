@@ -24,21 +24,19 @@ description: "AI가 사진 한 장으로 당신의 상견례 관상을 즉시 �
     <span>1. 성별 선택ㄱㄱ</span>
     <div class="gender-select-switch">
       <span>여자</span>
-      <input type="checkbox" id="gender" onclick="fnGenderSelect(this)" /><label
-        for="gender"
-        >Toggle</label
-      >
+      <input type="checkbox" id="gender" aria-label="남자" />
+      <label for="gender"></label>
       <span>남자</span>
     </div>
   </div>
     <div class="tips-contents">
         <div class="tips-title">2. 테스트전 꿀팁</div>
-        <div>
+        <ul class="tips-list">
             <li>최대한 얼굴이 잘나온 사진으로 업로드해야 정확한 결과나옴</li>
             <li>프리패스상 vs 문전박대상 한국 연예인 데이터를 학습한 AI가 당신의 상견례 얼굴상을 분석해 드립니다!</li>
             <li>결과는 재미로만 봐주세요 ㅋㅋ</li>
             <li style="color:red">업로드한 이미지는 그 어디에도 저장되지 않습니다.</li>
-        </div>
+        </ul>
     </div>
   <div class="file-upload">
     <!--<button class="file-upload-btn" type="button" onclick="$('.file-upload-input').trigger( 'click' )"></button>-->
@@ -47,7 +45,6 @@ description: "AI가 사진 한 장으로 당신의 상견례 관상을 즉시 �
         class="file-upload-input"
         type="file"
         onchange="readURL(this);"
-        onclick="$('.file-upload-input').trigger( 'click' )"
         accept="image/*"
       />
       <div class="drag-text">
@@ -79,65 +76,21 @@ description: "AI가 사진 한 장으로 당신의 상견례 관상을 즉시 �
         <div id="ad-loading-slot" style="margin-top: 20px; min-height: 100px;"></div>
       </div>
 
-      <!-- 결과 표시 영역 (1차 결과: 원형 이미지 + 1위 결과) -->
-      <div id="result-area" style="display: none;">
-        <!-- 원형 이미지 (analyzing 스타일) -->
-        <div class="result-image-wrap">
-          <img id="face-image" src="#" alt="your image" />
-        </div>
-
-        <!-- 1위 결과만 표시 -->
-        <p class="result-title" id="result-title"></p>
-        <p class="result-percent" id="result-percent"></p>
-
-        <!-- 숨겨진 label-container (init 함수용) -->
-        <div id="label-container" style="display: none;"></div>
-
-        <!-- 상세 분석 보기 버튼 -->
-        <div id="detail-cta-wrap" class="detail-cta-wrap">
-          <p class="detail-cta-text">📊 전체 결과 + 상세 분석이 궁금하다면?</p>
-          <button type="button" id="detail-analysis-btn" class="detail-cta-btn-main" onclick="fnShowDetailModal()">
-            <i class="fas fa-chart-bar"></i>
-            <span>상세 분석 보기</span>
-          </button>
-        </div>
-
-        <!-- 결과 화면 광고 슬롯 -->
-        <div class="result-ad-slot">
-          <ins class="adsbygoogle"
-               style="display:block"
-               data-ad-client="ca-pub-8955182453510440"
-               data-ad-slot="3138863990"
-               data-ad-format="auto"
-               data-full-width-responsive="true"></ins>
-        </div>
-      </div>
-
-      <!-- 결과 이미지 저장 버튼 -->
-      <button
-        type="button"
-        id="save-image-btn"
-        class="save-image-btn"
-        onclick="fnSaveResultImage()"
-      >
-        <i class="fas fa-camera"></i>
-        <span class="save-image-text">결과 이미지 저장하기</span>
-      </button>
-      <div class="image-title-wrap">
-        <button type="button" class="try-again-btn" onclick="removeUpload()">
-          <span class="try-again-text">다른 사진으로 재시도</span>
-        </button>
-      </div>
+      {% include result-area.html
+        ranking="전체 결과 비율"
+        detail="상세 분석 보기"
+        save="결과 이미지 저장하기"
+        retry="다른 사진으로 재시도" %}
 
       {% include buy_me_a_coffee.html %} {% include sns_promotion.html %}
     </div>
   </div>
 
   <!-- 상세 분석 팝업 모달 -->
-  <div id="detail-modal" class="ad-overlay" style="display: none;">
+  <dialog id="detail-modal" class="ad-overlay" aria-labelledby="detail-analysis-btn">
     <div class="ad-overlay-content detail-modal-content">
       <!-- 상단 닫기 버튼 -->
-      <button type="button" class="modal-close-top" onclick="fnCloseDetailModal()">
+      <button type="button" class="modal-close-top" aria-label="닫기" onclick="fnCloseDetailModal()">
         <i class="fas fa-times"></i>
       </button>
       <!-- 광고 대기 화면 (복합형 로딩 UI) -->
@@ -219,7 +172,7 @@ description: "AI가 사진 한 장으로 당신의 상견례 관상을 즉시 �
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
   {% include comment_section_ko.html %}
 
   <!-- <div class="share-contents">

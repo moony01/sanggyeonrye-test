@@ -6,7 +6,7 @@
     <div class="card-header">
       <div class="card-title-group">
         <h3 class="card-title">Để lại bình luận</h3>
-        <span class="card-count" id="comment-count">0</span>
+        <span class="card-count" id="comment-count">—</span>
       </div>
 
       <div class="card-share">
@@ -63,8 +63,8 @@
     <!-- Input Form Area -->
     <div class="comment-form-container">
       <div class="input-row">
-        <select id="cmt-facetype" class="cmt-input cmt-select">
-          <option value="unknown">Chọn kết quả (Tùy chọn)</option>
+        <select id="cmt-facetype" class="cmt-input cmt-select" aria-label="Chọn kết quả (Tùy chọn)">
+          <option value="unknown">Kết quả (tùy chọn)</option>
           <option value="FREEPASS">Tướng Đỗ Ngay</option>
           <option value="MOONJEON">Tướng Bị Từ Chối</option>
           <option value="etc">Khác / Không rõ</option>
@@ -74,6 +74,7 @@
           id="cmt-nickname"
           class="cmt-input"
           placeholder="Biệt danh (Bắt buộc)"
+          aria-label="Biệt danh (Bắt buộc)"
           maxlength="20"
         />
         <input
@@ -81,6 +82,7 @@
           id="cmt-password"
           class="cmt-input"
           placeholder="Mật khẩu (để sửa/xóa)"
+          aria-label="Mật khẩu (để sửa/xóa)"
           maxlength="20"
         />
       </div>
@@ -90,6 +92,7 @@
           id="cmt-content"
           class="cmt-textarea"
           placeholder="Để lại bình luận của bạn tại đây. (Tối đa 500 ký tự)"
+          aria-label="Để lại bình luận của bạn tại đây. (Tối đa 500 ký tự)"
           maxlength="500"
         ></textarea>
         <div class="submit-wrap">
@@ -103,28 +106,6 @@
     <div class="section-divider"></div>
 
     <!-- Comment List -->
-    <div id="comment-list" class="comment-list">
-      <!-- Populated by JavaScript -->
-      <div class="empty-state">
-        <span class="empty-icon">💬</span>
-        <p>
-          Chưa có bình luận nào.<br />Hãy là người đầu tiên chia sẻ
-          <strong>kết quả</strong> của bạn!
-        </p>
-      </div>
-    </div>
-
-    <!-- Pagination UI -->
-    <div id="pagination-container" class="pagination-container">
-      <button class="page-btn prev" disabled>
-        <i class="fa-solid fa-chevron-left"></i>
-      </button>
-      <div class="page-numbers" id="page-numbers">
-        <button class="page-btn active">1</button>
-      </div>
-      <button class="page-btn next" disabled>
-        <i class="fa-solid fa-chevron-right"></i>
-      </button>
-    </div>
+    {% include comment_list.html %}
   </div>
 </div>
