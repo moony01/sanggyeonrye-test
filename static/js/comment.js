@@ -418,7 +418,7 @@ const ITEMS_PER_PAGE = 10;
 let commentRequest = 0;
 let hasCommentPage = false;
 
-async function fetchComments(page = 1, fromPagination = false) {
+async function fetchComments(page = 1, pageButton = null) {
   const list = document.getElementById("comment-list");
   if (!list) return;
 
@@ -445,7 +445,7 @@ async function fetchComments(page = 1, fromPagination = false) {
     comments = response.data;
     count = response.count;
   } catch {
-    if (request === commentRequest) showCommentReadError(page, "comments_read_error", fromPagination);
+    if (request === commentRequest) showCommentReadError(page, "comments_read_error", pageButton);
     return;
   }
 
@@ -467,7 +467,7 @@ async function fetchComments(page = 1, fromPagination = false) {
     } catch {
       if (request !== commentRequest) return;
       if (!hasCommentPage) renderCommentPage(comments, [], count, page);
-      showCommentReadError(page, "replies_read_error", fromPagination);
+      showCommentReadError(page, "replies_read_error", pageButton);
       return;
     }
   }
@@ -483,7 +483,7 @@ async function fetchComments(page = 1, fromPagination = false) {
 
   if (fromRetry || (focusedPagination && (!active.isConnected || active.disabled))) {
     const currentButton = document.querySelector('#pagination-container [aria-current="page"]');
-    (fromPagination && currentButton ? currentButton : list).focus({ preventScroll: true });
+    (pageButton && currentButton ? currentButton : list).focus({ preventScroll: true });
   }
 }
 
@@ -494,7 +494,7 @@ function renderCommentPage(comments, replies, count, page) {
   hasCommentPage = true;
 }
 
-function showCommentReadError(page, message, fromPagination) {
+function showCommentReadError(page, message, pageButton) {
   const error = document.getElementById("comment-read-error");
   const retry = document.getElementById("comment-read-retry");
   const restoreFocus = document.activeElement === retry;
@@ -502,19 +502,44 @@ function showCommentReadError(page, message, fromPagination) {
   const pagination = document.getElementById("pagination-container");
 
   retry.textContent = t("retry_read");
-  retry.onclick = () => fetchComments(page, fromPagination);
-  if (fromPagination) {
-    pagination.after(error);
+  retry.onclick = () => fetchComments(page, pageButton);
+  error.classList.toggle("pagination-read-error", Boolean(pageButton));
+  if (pageButton) {
+    if (error.parentElement !== pagination) pagination.append(error);
   } else {
     list.before(error);
   }
   error.hidden = false;
   document.getElementById("comment-read-message").textContent = t(message);
-  if (fromPagination && error.getBoundingClientRect().bottom > window.innerHeight) {
-    pagination.before(error);
-  }
+  if (pageButton) positionPaginationError(error, pageButton);
   if (restoreFocus) retry.focus({ preventScroll: true });
 }
+
+function positionPaginationError(error, pageButton) {
+  const viewport = window.visualViewport;
+  const top = viewport?.offsetTop ?? 0;
+  const bottom = top + (viewport?.height ?? window.innerHeight);
+  const pager = error.parentElement;
+  const pagination = pager.getBoundingClientRect();
+  const height = error.getBoundingClientRect().height;
+  const above = pagination.top - top;
+  const below = bottom - pagination.bottom;
+
+  error.classList.toggle("pagination-read-error-below", below >= height || (above < height && below > above));
+
+  const notice = error.getBoundingClientRect();
+  // In a wrapped pager, other page numbers can already sit outside the viewport.
+  const button = (pager.querySelector(".page-btn:focus") || pageButton)?.getBoundingClientRect() ?? notice;
+  const start = Math.min(notice.top, button.top);
+  const end = Math.max(notice.bottom, button.bottom);
+  const offset = end > bottom ? Math.ceil(end - bottom) : Math.min(0, Math.floor(start - top));
+  if (offset) window.scrollBy({ top: offset, behavior: "instant" });
+}
+
+window.addEventListener("resize", () => {
+  const error = document.querySelector(".pagination-read-error:not([hidden])");
+  if (error) positionPaginationError(error);
+});
 
 /**
  * 페이징 UI 렌더링
@@ -552,8 +577,8 @@ function renderPagination(totalCount, page) {
   nextBtn.disabled = page === totalPages;
 
   // 이벤트 리스너 재할당
-  prevBtn.onclick = () => fetchComments(page - 1, true);
-  nextBtn.onclick = () => fetchComments(page + 1, true);
+  prevBtn.onclick = () => fetchComments(page - 1, prevBtn);
+  nextBtn.onclick = () => fetchComments(page + 1, nextBtn);
 
   // 페이지 번호 생성 (최대 5개 표시 알고리즘)
   let startPage = Math.max(1, page - 2);
@@ -568,19 +593,19 @@ function renderPagination(totalCount, page) {
 
   // 첫 페이지로 가는 버튼
   if (startPage > 1) {
-    html += `<button class="page-btn" onclick="fetchComments(1, true)">1</button>`;
+    html += `<button class="page-btn" onclick="fetchComments(1, this)">1</button>`;
     if (startPage > 2) html += `<span class="page-dots">...</span>`;
   }
 
   for (let i = startPage; i <= endPage; i++) {
     const current = i === page;
-    html += `<button type="button" class="page-btn${current ? " active" : ""}"${current ? ' aria-current="page"' : ""} onclick="fetchComments(${i}, true)">${i}</button>`;
+    html += `<button type="button" class="page-btn${current ? " active" : ""}"${current ? ' aria-current="page"' : ""} onclick="fetchComments(${i}, this)">${i}</button>`;
   }
 
   // 마지막 페이지로 가는 버튼
   if (endPage < totalPages) {
     if (endPage < totalPages - 1) html += `<span class="page-dots">...</span>`;
-    html += `<button class="page-btn" onclick="fetchComments(${totalPages}, true)">${totalPages}</button>`;
+    html += `<button class="page-btn" onclick="fetchComments(${totalPages}, this)">${totalPages}</button>`;
   }
 
   numbersEl.innerHTML = html;

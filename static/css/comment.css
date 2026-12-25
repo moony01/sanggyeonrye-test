@@ -481,6 +481,7 @@
 
 /* Pagination Styles */
 .pagination-container {
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -929,4 +930,28 @@
 
 .comment-read-error p {
   margin: 0 0 0.75rem;
+}
+
+.comment-unified-card:has(.pagination-read-error:not([hidden])) {
+  overflow: visible;
+}
+
+.pagination-container:has(.pagination-read-error:not([hidden])) {
+  border-radius: 0 0 var(--cmt-radius-lg) var(--cmt-radius-lg);
+}
+
+.pagination-read-error {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  z-index: 2;
+  background: var(--cmt-bg);
+  border: 1px solid var(--cmt-border);
+  border-radius: var(--cmt-radius-md);
+  box-shadow: var(--cmt-shadow-md);
+}
+
+.pagination-read-error-below {
+  inset-block-start: 100%;
+  inset-block-end: auto;
 }
