@@ -63,8 +63,8 @@
     <!-- Input Form Area -->
     <div class="comment-form-container">
       <div class="input-row">
-        <select id="cmt-facetype" class="cmt-input cmt-select">
-          <option value="unknown">分析結果を選択（任意）</option>
+        <select id="cmt-facetype" class="cmt-input cmt-select" aria-label="分析結果を選択（任意）">
+          <option value="unknown">結果（任意）</option>
           <option value="FREEPASS">フリーパス相</option>
           <option value="MOONJEON">門前払い相</option>
           <option value="etc">その他 / 不明</option>
@@ -74,6 +74,7 @@
           id="cmt-nickname"
           class="cmt-input"
           placeholder="ニックネーム（必須）"
+          aria-label="ニックネーム（必須）"
           maxlength="20"
         />
         <input
@@ -81,6 +82,7 @@
           id="cmt-password"
           class="cmt-input"
           placeholder="パスワード（修正・削除用）"
+          aria-label="パスワード（修正・削除用）"
           maxlength="20"
         />
       </div>
@@ -90,6 +92,7 @@
           id="cmt-content"
           class="cmt-textarea"
           placeholder="ここにコメントを残してください。（最大500文字）"
+          aria-label="ここにコメントを残してください。（最大500文字）"
           maxlength="500"
         ></textarea>
         <div class="submit-wrap">

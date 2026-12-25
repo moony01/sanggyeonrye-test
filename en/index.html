@@ -24,10 +24,8 @@ lang: en
     <span>1. Please select your gender</span>
     <div class="gender-select-switch">
       <span>Female</span>
-      <input type="checkbox" id="gender" onclick="fnGenderSelect(this)" /><label
-        for="gender"
-        >Toggle</label
-      >
+      <input type="checkbox" id="gender" aria-label="Male" />
+      <label for="gender"></label>
       <span>Male</span>
     </div>
   </div>
@@ -54,7 +52,6 @@ lang: en
         class="file-upload-input"
         type="file"
         onchange="readURL(this);"
-        onclick="$('.file-upload-input').trigger( 'click' )"
         accept="image/*"
       />
       <div class="drag-text">
@@ -86,52 +83,20 @@ lang: en
         <div id="ad-loading-slot" style="margin-top: 20px; min-height: 100px;"></div>
       </div>
 
-      <!-- Result Area -->
-      <div id="result-area" style="display: none;">
-        <div class="result-image-wrap">
-          <img id="face-image" src="#" alt="your image" />
-        </div>
-        <p class="result-title" id="result-title"></p>
-        <p class="result-percent" id="result-percent"></p>
-        <div id="label-container" style="display: none;"></div>
-
-        <div id="detail-cta-wrap" class="detail-cta-wrap">
-          <p class="detail-cta-text">📊 Want to see the full analysis?</p>
-          <button type="button" id="detail-analysis-btn" class="detail-cta-btn-main" onclick="fnShowDetailModal()">
-            <i class="fas fa-chart-bar"></i>
-            <span>View Details</span>
-          </button>
-        </div>
-
-        <!-- Result ad slot -->
-        <div class="result-ad-slot">
-          <ins class="adsbygoogle"
-               style="display:block"
-               data-ad-client="ca-pub-8955182453510440"
-               data-ad-slot="3138863990"
-               data-ad-format="auto"
-               data-full-width-responsive="true"></ins>
-        </div>
-      </div>
-
-      <button type="button" id="save-image-btn" class="save-image-btn" onclick="fnSaveResultImage()">
-        <i class="fas fa-camera"></i>
-        <span class="save-image-text">Save Result Image</span>
-      </button>
-      <div class="image-title-wrap">
-        <button type="button" class="try-again-btn" onclick="removeUpload()">
-          <span class="try-again-text">Retry</span>
-        </button>
-      </div>
+      {% include result-area.html
+        ranking="Result Breakdown"
+        detail="View Details"
+        save="Save Result Image"
+        retry="Retry" %}
 
       {% include buy_me_a_coffee.html %} {% include sns_promotion.html %}
     </div>
   </div>
 
   <!-- Detail Analysis Modal -->
-  <div id="detail-modal" class="ad-overlay" style="display: none;">
+  <dialog id="detail-modal" class="ad-overlay" aria-labelledby="detail-analysis-btn">
     <div class="ad-overlay-content detail-modal-content">
-      <button type="button" class="modal-close-top" onclick="fnCloseDetailModal()">
+      <button type="button" class="modal-close-top" aria-label="Close" onclick="fnCloseDetailModal()">
         <i class="fas fa-times"></i>
       </button>
       <div id="modal-ad-wait">
@@ -181,7 +146,7 @@ lang: en
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   {% include comment_section_en.html %}
 

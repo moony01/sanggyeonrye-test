@@ -1,0 +1,42 @@
+<div id="result-area" style="display: none;">
+  <div class="result-image-wrap">
+    <img id="face-image" alt="" />
+  </div>
+  <div role="status" aria-atomic="true">
+    <p class="result-title" id="result-title"></p>
+    <p class="result-percent" id="result-percent"></p>
+  </div>
+  <p id="result-explain" class="result-explain"></p>
+  <section id="result-artists" class="result-artists" aria-labelledby="result-artists-title">
+    <p id="result-artists-title" class="result-artists-title"></p>
+    <ul id="result-artists-list" class="result-artists-list" role="list"></ul>
+  </section>
+
+  <div class="result-ad-slot">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-8955182453510440"
+         data-ad-slot="3138863990"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+  </div>
+
+  <section class="agency-ranking result-agency-ranking" aria-labelledby="ranking-title">
+    <h2 id="ranking-title" class="agency-ranking-title">{{ include.ranking }}</h2>
+    <div id="agency-ranking-list"></div>
+  </section>
+
+  <div class="result-actions">
+    <button type="button" id="detail-analysis-btn" class="detail-cta-btn-main" aria-haspopup="dialog" onclick="fnShowDetailModal()">
+      <i class="fas fa-chart-bar" aria-hidden="true"></i>
+      <span>{{ include.detail }}</span>
+    </button>
+    <button type="button" id="save-image-btn" class="save-image-btn" onclick="fnSaveResultImage()">
+      <i class="fas fa-camera" aria-hidden="true"></i>
+      <span class="save-image-text">{{ include.save }}</span>
+    </button>
+    <button type="button" class="try-again-btn" onclick="removeUpload()">
+      <span class="try-again-text">{{ include.retry }}</span>
+    </button>
+  </div>
+</div>

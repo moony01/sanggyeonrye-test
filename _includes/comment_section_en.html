@@ -63,8 +63,8 @@
     <!-- Input Form Area -->
     <div class="comment-form-container">
       <div class="input-row">
-        <select id="cmt-facetype" class="cmt-input cmt-select">
-          <option value="unknown">Select Analysis Result (Optional)</option>
+        <select id="cmt-facetype" class="cmt-input cmt-select" aria-label="Select Analysis Result (Optional)">
+          <option value="unknown">Result (optional)</option>
           <option value="FREEPASS">Free Pass Type</option>
           <option value="MOONJEON">Rejected Type</option>
           <option value="etc">Other / Unknown</option>
@@ -74,6 +74,7 @@
           id="cmt-nickname"
           class="cmt-input"
           placeholder="Nickname (Required)"
+          aria-label="Nickname (Required)"
           maxlength="20"
         />
         <input
@@ -81,6 +82,7 @@
           id="cmt-password"
           class="cmt-input"
           placeholder="Password (for edit/delete)"
+          aria-label="Password (for edit/delete)"
           maxlength="20"
         />
       </div>
@@ -90,6 +92,7 @@
           id="cmt-content"
           class="cmt-textarea"
           placeholder="Leave your comment here. (Max 500 chars)"
+          aria-label="Leave your comment here. (Max 500 chars)"
           maxlength="500"
         ></textarea>
         <div class="submit-wrap">

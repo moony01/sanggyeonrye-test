@@ -63,8 +63,8 @@
     <!-- Input Form Area -->
     <div class="comment-form-container">
       <div class="input-row">
-        <select id="cmt-facetype" class="cmt-input cmt-select">
-          <option value="unknown">Pilih Hasil Analisis (Opsional)</option>
+        <select id="cmt-facetype" class="cmt-input cmt-select" aria-label="Pilih Hasil Analisis (Opsional)">
+          <option value="unknown">Hasil (opsional)</option>
           <option value="FREEPASS">Tipe Lolos</option>
           <option value="MOONJEON">Tipe Ditolak</option>
           <option value="etc">Lainnya / Tidak Tahu</option>
@@ -74,6 +74,7 @@
           id="cmt-nickname"
           class="cmt-input"
           placeholder="Nama Panggilan (Wajib)"
+          aria-label="Nama Panggilan (Wajib)"
           maxlength="20"
         />
         <input
@@ -81,6 +82,7 @@
           id="cmt-password"
           class="cmt-input"
           placeholder="Kata Sandi (untuk edit/hapus)"
+          aria-label="Kata Sandi (untuk edit/hapus)"
           maxlength="20"
         />
       </div>
@@ -90,6 +92,7 @@
           id="cmt-content"
           class="cmt-textarea"
           placeholder="Tulis komentar Anda di sini. (Maks 500 karakter)"
+          aria-label="Tulis komentar Anda di sini. (Maks 500 karakter)"
           maxlength="500"
         ></textarea>
         <div class="submit-wrap">
