@@ -1,31 +1,32 @@
-  {
-    "short_name": "KpopFaceTest",
-    "name": "kpop Face Analysis Test",
-    "icons": [
-      {
-        "src": "favicon.png",
-        "sizes": "64x64 32x32 24x24 16x16",
-        "type": "image/x-icon",
-        "purpose": "any maskable"
-      },
-      {
-        "src": "static/img/icon.png",
-        "sizes": "192x192",
-        "type": "image/png",
-        "purpose": "any maskable"
-      },
-      {
-        "src": "static/img/icon.png",
-        "sizes": "512x512",
-        "type": "image/png",
-        "purpose": "any maskable"
-      }
-    ],
-    "start_url": "https://moony01.com/kpopface/",
-    "display": "standalone",
-    "orientation": "portrait",
-    "theme_color": "#283618",
-    "background_color": "#ffffff",
-    "description": "KPOP Entertainment Company Face Analysis Test using Artificial Intelligence",
-    "scope": "/"
-  }
+{
+  "short_name": "Sanggyeonrye",
+  "name": "Sanggyeonrye Face Test",
+  "icons": [
+    {
+      "src": "favicon.png",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "static/img/icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "static/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#D4A5A5",
+  "background_color": "#FFF5F5",
+  "description": "AI face analysis for meeting the in-laws.",
+  "iarc_rating_id": "e58c174a-81d2-5c3c-32cc-34b8de4a52e9"
+}

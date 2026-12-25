@@ -319,10 +319,27 @@ function getAlertMessage(key) {
 document.addEventListener("DOMContentLoaded", function () {
   const detailModal = document.getElementById("detail-modal");
   if (detailModal) {
+    detailModal.addEventListener("keydown", function (event) {
+      if (event.key !== "Tab" || !detailModal.open) return;
+
+      const controls = [...detailModal.querySelectorAll("button, a[href], input, select, textarea, [tabindex]")]
+        .filter((control) => control.tabIndex >= 0 &&
+          !control.matches(":disabled") && control.getClientRects().length > 0);
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      const active = document.activeElement;
+      if (!first) {
+        event.preventDefault();
+      } else if (event.shiftKey ? active === first : active === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    });
     detailModal.addEventListener("close", function () {
-      document.body.style.overflow = "";
+      document.body.style.overflow = detailPreviousOverflow;
       clearInterval(modalProgressInterval);
       modalProgressInterval = null;
+      document.getElementById("detail-analysis-btn").focus();
     });
   }
   var headerIcon = document.getElementById("header__icon");
@@ -749,6 +766,7 @@ function fnShowDetailModal() {
   document.getElementById("modal-ad-wait").style.display = "block";
   document.getElementById("modal-detail-result").style.display = "none";
 
+  detailPreviousOverflow = document.body.style.overflow;
   modal.showModal();
   modal.scrollTop = 0;
   document.body.style.overflow = "hidden";
@@ -765,6 +783,7 @@ function fnCloseDetailModal() {
   document.getElementById("detail-modal").close();
 }
 
+let detailPreviousOverflow = "";
 var modalProgressInterval = null;
 
 // 모달 프로그레스 애니메이션 (kpopface와 동일: 20초)

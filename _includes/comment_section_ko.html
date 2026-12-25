@@ -5,7 +5,7 @@
     <div class="card-header">
       <div class="card-title-group">
         <h3 class="card-title">댓글 남기기</h3>
-        <span class="card-count" id="comment-count">0</span>
+        <span class="card-count" id="comment-count">—</span>
       </div>
 
       <div class="card-share">
@@ -106,28 +106,6 @@
     <div class="section-divider"></div>
 
     <!-- 댓글 리스트 영역 -->
-    <div id="comment-list" class="comment-list">
-      <!-- 자바스크립트로 로드됨 -->
-      <div class="empty-state">
-        <span class="empty-icon">💬</span>
-        <p>
-          아직 댓글이 없습니다.<br />가장 먼저 <strong>분석 결과</strong>를
-          공유해보세요!
-        </p>
-      </div>
-    </div>
-
-    <!-- 페이징 UI -->
-    <div id="pagination-container" class="pagination-container">
-      <button class="page-btn prev" disabled>
-        <i class="fa-solid fa-chevron-left"></i>
-      </button>
-      <div class="page-numbers" id="page-numbers">
-        <button class="page-btn active">1</button>
-      </div>
-      <button class="page-btn next" disabled>
-        <i class="fa-solid fa-chevron-right"></i>
-      </button>
-    </div>
+    {% include comment_list.html %}
   </div>
 </div>

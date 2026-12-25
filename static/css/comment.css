@@ -921,3 +921,12 @@
         align-self: flex-end;
     }
 }
+
+.comment-read-error {
+  padding: 1rem;
+  text-align: center;
+}
+
+.comment-read-error p {
+  margin: 0 0 0.75rem;
+}
