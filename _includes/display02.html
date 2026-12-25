@@ -8,8 +8,16 @@
     data-ad-client="ca-pub-8955182453510440"
     data-ad-slot="7822847481"
     data-ad-format="auto"
-    data-full-width-responsive="true"></ins>
+    data-full-width-responsive="false"></ins>
 </div>
 <script>
-    (adsbygoogle = window.adsbygoogle || []).push({});
+    // Wait for the full page layout before AdSense measures the entry slot.
+    document.addEventListener('DOMContentLoaded', () => {
+        requestAnimationFrame(() => {
+            const slot = document.querySelector('.content-wrapper > .google-auto-placed > ins.adsbygoogle');
+            if (slot && !slot.hasAttribute('data-adsbygoogle-status')) {
+                (window.adsbygoogle = window.adsbygoogle || []).push({});
+            }
+        });
+    }, { once: true });
 </script>
