@@ -1,5 +1,6 @@
 .site-pusher {
-  padding-top: 84px;
+  /* Preserve the existing top spacing with the in-flow Studio header. */
+  padding-top: 15px;
 }
 .container {
   display: flex;
@@ -48,6 +49,7 @@
 }
 @media only screen and (max-width: 768px) {
   .site-pusher {
+    padding-top: 19px;
     transition-duration: 0.3s;
     transform: translateX(0px);
   }
@@ -126,6 +128,10 @@
   border-radius: 0.25em;
   outline: none;
   line-height: 1.4;
+}
+#lang:focus-visible {
+  outline: 2px solid #087b71;
+  outline-offset: 2px;
 }
 /* language: end */
 
@@ -783,7 +789,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  width: 100vw;
+  width: 100%;
   height: 100px;
   background-color: #d4a5a5;
   color: #ffffff;
@@ -844,14 +850,22 @@
   * 장치: 모바일 장치 (스마트폰, 테블릿 등)
   */
 @media screen and (max-width: 767px) {
+  html:has(.content-wrapper > .google-auto-placed) {
+    scrollbar-gutter: stable;
+  }
+  .site-pusher {
+    container-type: inline-size;
+  }
   .container {
     width: 70vw;
   }
   .content-wrapper h1 {
     margin: 10px 0;
   }
-  .google-auto-placed {
-    padding-bottom: 0;
+  /* Use the page width inside the scrollbar, even in the narrower content column. */
+  .content-wrapper > .google-auto-placed {
+    min-width: 100cqi;
+    margin-inline: calc(50% - 50cqi);
   }
   .app-download-wrap {
     width: 90vw !important;

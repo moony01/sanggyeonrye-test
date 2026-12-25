@@ -5,6 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    {% include studio-header-head.html %}
     <meta
       name="description"
       content="{% if page.description %}{{ page.description }}{% else %}AI가 판정하는 상견례 얼굴상 테스트! 프리패스상 vs 문전박대상, 당신의 관상은?{% endif %}"
@@ -240,31 +241,14 @@
 
         // 서비스 워커 등록
         if ("serviceWorker" in navigator) {
-          if (!langType == "" || !langType == null || !langType == "ko") {
-            navigator.serviceWorker
-              .register("../pwabuilder-sw.js")
-              .then(function (registration) {
-                console.log(
-                  "Service Worker registered with scope:",
-                  registration.scope,
-                );
-              })
-              .catch(function (err) {
-                console.log("Service Worker registration failed", err);
-              });
-          } else {
-            navigator.serviceWorker
-              .register("pwabuilder-sw.js")
-              .then(function (registration) {
-                console.log(
-                  "Service Worker registered with scope:",
-                  registration.scope,
-                );
-              })
-              .catch(function (err) {
-                console.log("Service Worker registration failed", err);
-              });
-          }
+          navigator.serviceWorker
+            .register("{{ '/pwabuilder-sw.js' | relative_url }}")
+            .then(function (registration) {
+              console.log("Service Worker registered with scope:", registration.scope);
+            })
+            .catch(function (err) {
+              console.log("Service Worker registration failed", err);
+            });
         }
       });
     </script>
@@ -278,7 +262,7 @@
     </title>
   </head>
   <body>
-    {% include cross-site-nav.html %}
+    {% include studio-header.html %}
     <div class="site-pusher">
       {{ content }}
       <div class="modal-body app-download-wrap">
