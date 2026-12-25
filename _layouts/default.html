@@ -55,20 +55,23 @@
 
     <link rel="manifest" href="../manifestLang.json" />
     {% else %}
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    {%- if page.url == "/404.html" -%}
+      {%- assign asset_prefix = "/" | relative_url -%}
+    {%- endif %}
+    <link rel="icon" href="{{ asset_prefix }}favicon.svg" type="image/svg+xml" />
 
-    <link rel="stylesheet" href="static/css/common.css" />
-    <link rel="stylesheet" href="static/css/loading.css" />
-    <link rel="stylesheet" href="static/css/main.css" />
-    <link rel="stylesheet" href="static/css/modal.css" />
-    <link rel="stylesheet" href="static/css/comment.css" />
+    <link rel="stylesheet" href="{{ asset_prefix }}static/css/common.css" />
+    <link rel="stylesheet" href="{{ asset_prefix }}static/css/loading.css" />
+    <link rel="stylesheet" href="{{ asset_prefix }}static/css/main.css" />
+    <link rel="stylesheet" href="{{ asset_prefix }}static/css/modal.css" />
+    <link rel="stylesheet" href="{{ asset_prefix }}static/css/comment.css" />
 
-    <link rel="apple-touch-icon" href="static/img/icon.png" />
-    <link rel="apple-touch-icon" sizes="152x152" href="static/img/icon.png" />
-    <link rel="apple-touch-icon" sizes="167x167" href="static/img/icon.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="static/img/icon.png" />
+    <link rel="apple-touch-icon" href="{{ asset_prefix }}static/img/icon.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="{{ asset_prefix }}static/img/icon.png" />
+    <link rel="apple-touch-icon" sizes="167x167" href="{{ asset_prefix }}static/img/icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset_prefix }}static/img/icon.png" />
 
-    <link rel="manifest" href="manifest.json" />
+    <link rel="manifest" href="{{ asset_prefix }}manifest.json" />
     {% endif %}
 
     <link
