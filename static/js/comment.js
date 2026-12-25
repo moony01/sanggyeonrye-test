@@ -418,7 +418,7 @@ const ITEMS_PER_PAGE = 10;
 let commentRequest = 0;
 let hasCommentPage = false;
 
-async function fetchComments(page = 1) {
+async function fetchComments(page = 1, fromPagination = false) {
   const list = document.getElementById("comment-list");
   if (!list) return;
 
@@ -445,7 +445,7 @@ async function fetchComments(page = 1) {
     comments = response.data;
     count = response.count;
   } catch {
-    if (request === commentRequest) showCommentReadError(page, "comments_read_error");
+    if (request === commentRequest) showCommentReadError(page, "comments_read_error", fromPagination);
     return;
   }
 
@@ -467,19 +467,24 @@ async function fetchComments(page = 1) {
     } catch {
       if (request !== commentRequest) return;
       if (!hasCommentPage) renderCommentPage(comments, [], count, page);
-      showCommentReadError(page, "replies_read_error");
+      showCommentReadError(page, "replies_read_error", fromPagination);
       return;
     }
   }
 
   if (request !== commentRequest) return;
 
+  const active = document.activeElement;
+  const fromRetry = active === document.getElementById("comment-read-retry");
+  const focusedPagination = active.closest("#pagination-container");
   renderCommentPage(comments, replies, count, page);
-  const retry = document.getElementById("comment-read-retry");
-  const restoreFocus = document.activeElement === retry;
   document.getElementById("comment-read-error").hidden = true;
   document.getElementById("comment-read-message").textContent = "";
-  if (restoreFocus) list.focus();
+
+  if (fromRetry || (focusedPagination && (!active.isConnected || active.disabled))) {
+    const currentButton = document.querySelector('#pagination-container [aria-current="page"]');
+    (fromPagination && currentButton ? currentButton : list).focus({ preventScroll: true });
+  }
 }
 
 function renderCommentPage(comments, replies, count, page) {
@@ -489,12 +494,26 @@ function renderCommentPage(comments, replies, count, page) {
   hasCommentPage = true;
 }
 
-function showCommentReadError(page, message) {
+function showCommentReadError(page, message, fromPagination) {
+  const error = document.getElementById("comment-read-error");
   const retry = document.getElementById("comment-read-retry");
+  const restoreFocus = document.activeElement === retry;
+  const list = document.getElementById("comment-list");
+  const pagination = document.getElementById("pagination-container");
+
   retry.textContent = t("retry_read");
-  retry.onclick = () => fetchComments(page);
-  document.getElementById("comment-read-error").hidden = false;
+  retry.onclick = () => fetchComments(page, fromPagination);
+  if (fromPagination) {
+    pagination.after(error);
+  } else {
+    list.before(error);
+  }
+  error.hidden = false;
   document.getElementById("comment-read-message").textContent = t(message);
+  if (fromPagination && error.getBoundingClientRect().bottom > window.innerHeight) {
+    pagination.before(error);
+  }
+  if (restoreFocus) retry.focus({ preventScroll: true });
 }
 
 /**
@@ -516,9 +535,10 @@ function renderPagination(totalCount, page) {
   if (totalPages <= 1) {
     if (totalCount === 0) {
       paginationEl.style.display = "none";
+      numbersEl.replaceChildren();
     } else {
       paginationEl.style.display = "flex";
-      numbersEl.innerHTML = `<button class="page-btn active">1</button>`;
+      numbersEl.innerHTML = `<button type="button" class="page-btn active" aria-current="page">1</button>`;
       prevBtn.disabled = true;
       nextBtn.disabled = true;
     }
@@ -532,8 +552,8 @@ function renderPagination(totalCount, page) {
   nextBtn.disabled = page === totalPages;
 
   // 이벤트 리스너 재할당
-  prevBtn.onclick = () => fetchComments(page - 1);
-  nextBtn.onclick = () => fetchComments(page + 1);
+  prevBtn.onclick = () => fetchComments(page - 1, true);
+  nextBtn.onclick = () => fetchComments(page + 1, true);
 
   // 페이지 번호 생성 (최대 5개 표시 알고리즘)
   let startPage = Math.max(1, page - 2);
@@ -548,19 +568,19 @@ function renderPagination(totalCount, page) {
 
   // 첫 페이지로 가는 버튼
   if (startPage > 1) {
-    html += `<button class="page-btn" onclick="fetchComments(1)">1</button>`;
+    html += `<button class="page-btn" onclick="fetchComments(1, true)">1</button>`;
     if (startPage > 2) html += `<span class="page-dots">...</span>`;
   }
 
   for (let i = startPage; i <= endPage; i++) {
-    const isActive = i === page ? "active" : "";
-    html += `<button class="page-btn ${isActive}" onclick="fetchComments(${i})">${i}</button>`;
+    const current = i === page;
+    html += `<button type="button" class="page-btn${current ? " active" : ""}"${current ? ' aria-current="page"' : ""} onclick="fetchComments(${i}, true)">${i}</button>`;
   }
 
   // 마지막 페이지로 가는 버튼
   if (endPage < totalPages) {
     if (endPage < totalPages - 1) html += `<span class="page-dots">...</span>`;
-    html += `<button class="page-btn" onclick="fetchComments(${totalPages})">${totalPages}</button>`;
+    html += `<button class="page-btn" onclick="fetchComments(${totalPages}, true)">${totalPages}</button>`;
   }
 
   numbersEl.innerHTML = html;
