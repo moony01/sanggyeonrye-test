@@ -6,7 +6,7 @@ let tmURL;
 // 상견례 테스트 모델
 const urlMale = "https://teachablemachine.withgoogle.com/models/8foToA5zL/"; // 상견례 남자용 모델
 const urlFemale = "https://teachablemachine.withgoogle.com/models/9zyVty-0p/"; // 상견례 여자용 모델
-let model, webcam, labelContainer, maxPredictions;
+let model;
 let langType = "";
 let langYn = "";
 let loc =
@@ -280,6 +280,14 @@ var ALERT_MESSAGES = {
     uk: "Спочатку завершіть тест!",
     vi: "Vui lòng hoàn thành bài test trước!",
   },
+  analysisFailed: {
+    ko: "사진을 분석하지 못했습니다. 다른 사진으로 다시 시도해주세요.",
+    en: "Could not analyze the photo. Please try another photo.",
+    ja: "写真を分析できませんでした。別の写真でお試しください。",
+    zh: "无法分析照片。请换一张照片重试。",
+    vi: "Không thể phân tích ảnh. Vui lòng thử ảnh khác.",
+    id: "Foto tidak dapat dianalisis. Silakan coba foto lain.",
+  },
   imageFailed: {
     ko: "이미지 생성에 실패했습니다. 다시 시도해주세요.",
     en: "Failed to create image. Please try again.",
@@ -309,6 +317,14 @@ function getAlertMessage(key) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+  const detailModal = document.getElementById("detail-modal");
+  if (detailModal) {
+    detailModal.addEventListener("close", function () {
+      document.body.style.overflow = "";
+      clearInterval(modalProgressInterval);
+      modalProgressInterval = null;
+    });
+  }
   var headerIcon = document.getElementById("header__icon");
   var siteCache = document.getElementById("site-cache");
   var body = document.body;
@@ -381,42 +397,39 @@ var loadingStartTime = 0;
 var MIN_LOADING_DURATION = 10000; // 메인 로딩 최소 10초
 
 function readURL(input) {
-  if (input.files && input.files[0]) {
-    var reader = new FileReader();
-    reader.onload = function (e) {
-      $(".image-upload-wrap").hide();
-      $(".file-upload-content").show();
+  if (!input.files || !input.files[0]) return;
 
-      // analyzing 스타일: 분석 이미지에 업로드 이미지 설정
-      $("#analyzing-image").attr("src", e.target.result);
-      $("#face-image").attr("src", e.target.result);
-      $("#loading").show();
-      $("#result-area").hide();
-
-      // AI 분석 중 광고 동적 로드
-      fnLoadDynamicAd('ad-loading-slot', '7822847481', 'auto');
-
-      // 로딩 시작 시간 기록
-      loadingStartTime = Date.now();
-
-      // 프로그레스 바 애니메이션 시작
-      startProgressAnimation();
-
-      // AI 모델 초기화 및 예측
-      init().then(function() {
-        predict();
-        // 최소 10초 보장 후 로딩 완료
-        var elapsed = Date.now() - loadingStartTime;
-        var remaining = Math.max(0, MIN_LOADING_DURATION - elapsed);
-        setTimeout(function() {
-          completeAnalysis();
-        }, remaining);
-      });
-    };
-    reader.readAsDataURL(input.files[0]);
-  } else {
-    removeUpload();
+  const isMale = document.getElementById("gender").checked;
+  const reader = new FileReader();
+  function handleFailure() {
+    clearInterval(progressInterval);
+    progressInterval = null;
+    input.value = "";
+    $(".file-upload-content, #loading, #result-area").hide();
+    $(".image-upload-wrap").show();
+    alert(getAlertMessage("analysisFailed"));
   }
+  reader.onerror = handleFailure;
+  reader.onload = async function (e) {
+    $(".image-upload-wrap").hide();
+    $(".file-upload-content, #loading").show();
+    $("#result-area").hide();
+    $("#analyzing-image, #face-image").attr("src", e.target.result);
+    fnLoadDynamicAd("ad-loading-slot", "7822847481", "auto");
+    loadingStartTime = Date.now();
+    startProgressAnimation();
+
+    try {
+      await document.getElementById("face-image").decode();
+      await init(isMale);
+      await predict(isMale);
+      const elapsed = Date.now() - loadingStartTime;
+      setTimeout(completeAnalysis, Math.max(0, MIN_LOADING_DURATION - elapsed));
+    } catch (error) {
+      handleFailure();
+    }
+  };
+  reader.readAsDataURL(input.files[0]);
 }
 
 // 분석 진행 팁 메시지
@@ -718,36 +731,13 @@ function fnClose() {
 }
 
 // 상세 분석 모달 표시
-var savedScrollY = 0;
-
 function fnShowDetailModal() {
   if (!currentResultTitle) {
     alert(getAlertMessage("completeTestFirst"));
     return;
   }
-
-  // 모달 표시
-  var modal = document.getElementById("detail-modal");
-
-  // .site-pusher의 transform이 position:fixed를 방해하므로 body로 이동
-  if (modal.parentElement !== document.body) {
-    document.body.appendChild(modal);
-  }
-
-  modal.style.display = "block";
-
-  // 모달 스크롤을 맨 위로 리셋
-  modal.scrollTop = 0;
-
-  // 배경 스크롤 방지 (iOS 대응)
-  savedScrollY = window.scrollY || window.pageYOffset;
-  document.body.style.overflow = "hidden";
-
-  // cross-site-nav 숨기기 (모달 위에 표시되는 것 방지)
-  var crossSiteNav = document.getElementById("crossSiteNav");
-  if (crossSiteNav) {
-    crossSiteNav.style.display = "none";
-  }
+  const modal = document.getElementById("detail-modal");
+  if (modal.open) return;
 
   // 사용자 이미지 설정
   var faceImage = document.getElementById("face-image");
@@ -759,6 +749,10 @@ function fnShowDetailModal() {
   document.getElementById("modal-ad-wait").style.display = "block";
   document.getElementById("modal-detail-result").style.display = "none";
 
+  modal.showModal();
+  modal.scrollTop = 0;
+  document.body.style.overflow = "hidden";
+
   // 분석 중 광고 동적 로드
   fnLoadDynamicAd('ad-analyzing-slot', '7822847481', 'auto');
 
@@ -768,21 +762,7 @@ function fnShowDetailModal() {
 
 // 상세 분석 모달 닫기
 function fnCloseDetailModal() {
-  document.getElementById("detail-modal").style.display = "none";
-
-  // 배경 스크롤 복원
-  document.body.style.overflow = "";
-
-  // cross-site-nav 다시 표시
-  var crossSiteNav = document.getElementById("crossSiteNav");
-  if (crossSiteNav) {
-    crossSiteNav.style.display = "";
-  }
-
-  if (modalProgressInterval) {
-    clearInterval(modalProgressInterval);
-    modalProgressInterval = null;
-  }
+  document.getElementById("detail-modal").close();
 }
 
 var modalProgressInterval = null;
@@ -842,10 +822,7 @@ function startModalProgressAnimation() {
       clearInterval(modalProgressInterval);
       modalProgressInterval = null;
 
-      // 결과 표시
-      setTimeout(function () {
-        showModalDetailResult();
-      }, 500);
+      showModalDetailResult();
     }
   }, 1000); // 1초마다 실행
 }
@@ -863,26 +840,7 @@ function showModalDetailResult() {
   document.getElementById("modal-result-hashtag").textContent = currentResultExplain;
   document.getElementById("modal-result-celeb").textContent = currentResultCeleb;
 
-  // 순위 리스트 생성
-  var rankingList = document.getElementById("modal-ranking-list");
-  rankingList.innerHTML = "";
-
-  if (currentPredictions && currentPredictions.length > 0) {
-    currentPredictions.forEach(function (pred) {
-      var barClass = getBarClass(pred.agency);
-      var labelText = getLabelText(barClass) || pred.agency;
-
-      var itemHtml =
-        '<div class="agency-rank-item">' +
-        '<div class="agency-rank-label">' + labelText + "</div>" +
-        '<div class="agency-rank-bar-container">' +
-        '<div class="agency-rank-bar ' + barClass + '" style="width: ' + pred.percent + '%;"></div>' +
-        "</div>" +
-        '<div class="agency-rank-percent">' + pred.percent + "%</div>" +
-        "</div>";
-      rankingList.innerHTML += itemHtml;
-    });
-  }
+  renderRanking(document.getElementById("modal-ranking-list"));
 
   // 비주얼 리포트 생성
   generateVisualReport();
@@ -901,8 +859,7 @@ function getBarClass(className) {
 // 비주얼 리포트 생성
 function generateVisualReport() {
   var reportContainer = document.getElementById("modal-visual-report");
-  var isMale = document.getElementById("gender").checked;
-  var resultType = getBarClass(currentAgency);
+  var resultType = currentAgency;
 
   var reportHtml = '<div class="visual-report">' +
     '<div class="report-title">🔍 AI 비주얼 리포트</div>';
@@ -978,202 +935,65 @@ function fnAppDownloadPage(app) {
 /* ******************************************************************************************
  * FUNCTION
  ****************************************************************************************** */
-//이미지 로드
-async function init() {
-  if (document.getElementById("gender").checked) {
-    tmURL = urlMale;
-  } else {
-    tmURL = urlFemale;
-  }
-  const modelURL = tmURL + "model.json";
-  const metadataURL = tmURL + "metadata.json";
-  model = await tmImage.load(modelURL, metadataURL);
-  maxPredictions = model.getTotalClasses();
-  labelContainer = document.getElementById("label-container");
-  for (let i = 0; i < maxPredictions; i++) {
-    var element = document.createElement("div");
-    element.classList.add("d-flex");
-    labelContainer.appendChild(element);
+// 업로드 시점의 성별로 모델과 결과 문구를 함께 선택한다.
+async function init(isMale) {
+  tmURL = isMale ? urlMale : urlFemale;
+  model = await tmImage.load(tmURL + "model.json", tmURL + "metadata.json");
+}
+
+function renderCelebrities(celeb) {
+  const [label, names] = celeb.split(": ");
+  document.getElementById("result-artists-title").textContent = label;
+  const list = document.getElementById("result-artists-list");
+  list.replaceChildren();
+  for (const name of names.split(/, |、/)) {
+    const item = document.createElement("li");
+    item.className = "result-artist-chip";
+    item.textContent = name;
+    list.appendChild(item);
   }
 }
-//이미지 로드 결과
-async function predict() {
-  var image = document.getElementById("face-image");
-  const prediction = await model.predict(image, false);
-  prediction.sort(
-    (a, b) => parseFloat(b.probability) - parseFloat(a.probability),
-  );
-  console.log(prediction[0].className);
-  var resultTitle, resultExplain, resultCeleb;
-  langType = location.pathname.split("/")[2];
-  var isMale = document.getElementById("gender").checked;
-  var resultType = "";
 
-  // 결과 타입 결정
-  switch (prediction[0].className) {
-    case "freepass":
-    case "프리패스상":
-    case "상견례 프리패스상":
-      resultType = "freepass";
-      break;
-    case "reject":
-    case "문전박대상":
-    case "상견례 문전박대상":
-      resultType = "reject";
-      break;
-    default:
-      console.log("알 수 없는 클래스명:", prediction[0].className);
-      resultType = "";
+function renderRanking(list) {
+  list.replaceChildren();
+  for (const { agency, percent } of currentPredictions) {
+    const item = document.createElement("div");
+    item.className = "agency-rank-item";
+    const label = document.createElement("span");
+    label.className = "agency-rank-label";
+    label.textContent = getLabelText(agency);
+    const track = document.createElement("div");
+    track.className = "agency-rank-bar-container";
+    track.setAttribute("aria-hidden", "true");
+    const bar = document.createElement("div");
+    bar.className = "agency-rank-bar " + agency;
+    bar.style.width = percent + "%";
+    track.appendChild(bar);
+    const value = document.createElement("span");
+    value.className = "agency-rank-percent";
+    value.textContent = percent + "%";
+    item.append(label, track, value);
+    list.appendChild(item);
   }
+}
 
-  // 다국어 결과 메시지 가져오기
-  if (resultType) {
-    var messages = getResultMessages(resultType, isMale);
-    resultTitle = messages.title;
-    resultExplain = messages.explain;
-    resultCeleb = messages.celeb;
-  } else {
-    resultTitle = prediction[0].className;
-    resultExplain = "#테스트결과";
-    resultCeleb = "클래스명 확인 필요: " + prediction[0].className;
-  }
-  // 상견례 테스트 결과용 CSS 클래스 결정
-  var resultClass = "";
-  switch (prediction[0].className) {
-    case "freepass":
-    case "프리패스상":
-    case "상견례 프리패스상":
-      resultClass = "freepass";
-      break;
-    case "reject":
-    case "문전박대상":
-    case "상견례 문전박대상":
-      resultClass = "reject";
-      break;
-    default:
-      resultClass = prediction[0].className;
-  }
+async function predict(isMale) {
+  const prediction = await model.predict(document.getElementById("face-image"), false);
+  prediction.sort((a, b) => b.probability - a.probability);
+  currentPredictions = prediction.map(({ className, probability }) => ({
+    agency: getBarClass(className),
+    percent: Math.round(probability * 100),
+  }));
+  const top = currentPredictions[0];
+  const messages = getResultMessages(top.agency, isMale);
+  currentAgency = top.agency;
+  currentResultTitle = messages.title;
+  currentResultExplain = messages.explain;
+  currentResultCeleb = messages.celeb;
 
-  var title =
-    "<div class='" +
-    resultClass +
-    "-result-title'>" +
-    resultTitle +
-    "</div>";
-  var explain = "<div class='result-explain pt-2'>" + resultExplain + "</div>";
-  var celeb =
-    "<div class='" +
-    resultClass +
-    "-result-celeb pt-2 pb-2'>" +
-    resultCeleb +
-    "</div>";
-  $(".result-messege").html(title + explain + celeb);
-
-  // 새 UI: 결과 타이틀과 퍼센트 업데이트
-  var topPercent = Math.round(prediction[0].probability * 100);
-  $("#result-title").text(resultTitle).removeClass("freepass reject").addClass(resultClass);
-  $("#result-percent").text(topPercent + "%").removeClass("freepass reject").addClass(resultClass);
-
-  // T1.2: 결과 이미지 저장/공유를 위한 전역 변수 설정
-  currentAgency = prediction[0].className;
-  currentResultTitle = resultTitle;
-  currentResultExplain = resultExplain;
-  currentResultCeleb = resultCeleb;
-  // T1.10: AI 예측 결과 배열 저장 (퍼센트 바 차트용)
-  currentPredictions = prediction.map(function (p) {
-    return {
-      agency: p.className,
-      percent: Math.round(p.probability * 100),
-    };
-  });
-
-  var barWidth;
-
-  // 상견례 테스트: 항상 프리패스상이 위, 문전박대상이 아래로 고정 순서
-  // prediction 배열에서 freepass와 reject를 찾아서 고정 순서로 렌더링
-  var freepassData = null;
-  var rejectData = null;
-
-  for (let i = 0; i < prediction.length; i++) {
-    var className = prediction[i].className;
-    if (className === "freepass" || className === "프리패스상" || className === "상견례 프리패스상") {
-      freepassData = prediction[i];
-    } else if (className === "reject" || className === "문전박대상" || className === "상견례 문전박대상") {
-      rejectData = prediction[i];
-    }
-  }
-
-  // 고정 순서 배열: [프리패스상, 문전박대상]
-  var fixedOrderPrediction = [];
-  if (freepassData) fixedOrderPrediction.push(freepassData);
-  if (rejectData) fixedOrderPrediction.push(rejectData);
-
-  // 만약 위 두 클래스 외에 다른 클래스가 있다면 뒤에 추가
-  for (let i = 0; i < prediction.length; i++) {
-    var className = prediction[i].className;
-    if (className !== "freepass" && className !== "프리패스상" && className !== "상견례 프리패스상" &&
-        className !== "reject" && className !== "문전박대상" && className !== "상견례 문전박대상") {
-      fixedOrderPrediction.push(prediction[i]);
-    }
-  }
-
-  for (let i = 0; i < maxPredictions; i++) {
-    var currentPrediction = fixedOrderPrediction[i] || prediction[i];
-
-    if (currentPrediction.probability.toFixed(2) > 0.1) {
-      barWidth = Math.round(currentPrediction.probability.toFixed(2) * 100) + "%";
-    } else if (currentPrediction.probability.toFixed(2) >= 0.01) {
-      barWidth = "4%";
-    } else {
-      barWidth = "2%";
-    }
-    var labelTitle;
-    // 상견례 테스트 라벨 (다국어 지원)
-    switch (currentPrediction.className) {
-      case "freepass":
-      case "프리패스상":
-      case "상견례 프리패스상":
-        labelTitle = getLabelText("freepass");
-        break;
-      case "reject":
-      case "문전박대상":
-      case "상견례 문전박대상":
-        labelTitle = getLabelText("reject");
-        break;
-      default:
-        labelTitle = currentPrediction.className;
-    }
-    // 상견례 테스트용 바 클래스 결정
-    var barClass = "";
-    switch (currentPrediction.className) {
-      case "freepass":
-      case "프리패스상":
-      case "상견례 프리패스상":
-        barClass = "freepass";
-        break;
-      case "reject":
-      case "문전박대상":
-      case "상견례 문전박대상":
-        barClass = "reject";
-        break;
-      default:
-        barClass = currentPrediction.className;
-    }
-
-    var label =
-      "<div class='agency-label d-flex align-items-center'>" +
-      labelTitle +
-      "</div>";
-    var bar =
-      "<div class='bar-container'><div class='" +
-      barClass +
-      "-box'></div><div class='d-flex justify-content-center align-items-center " +
-      barClass +
-      "-bar' style='width: " +
-      barWidth +
-      "'><span class='d-block percent-text'>" +
-      Math.round(currentPrediction.probability.toFixed(2) * 100) +
-      "%</span></div></div>";
-    labelContainer.childNodes[i].innerHTML = label + bar;
-  }
+  $("#result-title").text(currentResultTitle).removeClass("freepass reject").addClass(currentAgency);
+  $("#result-percent").text(top.percent + "%").removeClass("freepass reject").addClass(currentAgency);
+  document.getElementById("result-explain").textContent = currentResultExplain;
+  renderCelebrities(currentResultCeleb);
+  renderRanking(document.getElementById("agency-ranking-list"));
 }

@@ -63,8 +63,8 @@
     <!-- 입력 폼 영역 -->
     <div class="comment-form-container">
       <div class="input-row">
-        <select id="cmt-facetype" class="cmt-input cmt-select">
-          <option value="unknown">분석 결과 선택 (선택사항)</option>
+        <select id="cmt-facetype" class="cmt-input cmt-select" aria-label="분석 결과 선택 (선택사항)">
+          <option value="unknown">결과 (선택)</option>
           <option value="FREEPASS">프리패스상 🚪</option>
           <option value="MOONJEON">문전박대상 🔒</option>
           <option value="etc">기타/모름</option>
@@ -74,6 +74,7 @@
           id="cmt-nickname"
           class="cmt-input"
           placeholder="닉네임 (필수)"
+          aria-label="닉네임 (필수)"
           maxlength="20"
         />
         <input
@@ -81,6 +82,7 @@
           id="cmt-password"
           class="cmt-input"
           placeholder="비밀번호 (수정/삭제용)"
+          aria-label="비밀번호 (수정/삭제용)"
           maxlength="20"
         />
       </div>
@@ -90,6 +92,7 @@
           id="cmt-content"
           class="cmt-textarea"
           placeholder="소중한 댓글을 남겨주세요. (최대 500자)"
+          aria-label="소중한 댓글을 남겨주세요. (최대 500자)"
           maxlength="500"
         ></textarea>
         <div class="submit-wrap">

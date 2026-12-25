@@ -24,10 +24,8 @@ lang: ja
     <span>1. 性別を選択してください</span>
     <div class="gender-select-switch">
       <span>女性</span>
-      <input type="checkbox" id="gender" onclick="fnGenderSelect(this)" /><label
-        for="gender"
-        >Toggle</label
-      >
+      <input type="checkbox" id="gender" aria-label="男性" />
+      <label for="gender"></label>
       <span>男性</span>
     </div>
   </div>
@@ -51,7 +49,6 @@ lang: ja
         class="file-upload-input"
         type="file"
         onchange="readURL(this);"
-        onclick="$('.file-upload-input').trigger( 'click' )"
         accept="image/*"
       />
       <div class="drag-text">
@@ -83,52 +80,20 @@ lang: ja
         <div id="ad-loading-slot" style="margin-top: 20px; min-height: 100px;"></div>
       </div>
 
-      <!-- 結果表示エリア -->
-      <div id="result-area" style="display: none;">
-        <div class="result-image-wrap">
-          <img id="face-image" src="#" alt="your image" />
-        </div>
-        <p class="result-title" id="result-title"></p>
-        <p class="result-percent" id="result-percent"></p>
-        <div id="label-container" style="display: none;"></div>
-
-        <div id="detail-cta-wrap" class="detail-cta-wrap">
-          <p class="detail-cta-text">📊 詳細分析を見たいですか？</p>
-          <button type="button" id="detail-analysis-btn" class="detail-cta-btn-main" onclick="fnShowDetailModal()">
-            <i class="fas fa-chart-bar"></i>
-            <span>詳細を見る</span>
-          </button>
-        </div>
-
-        <!-- 結果広告スロット -->
-        <div class="result-ad-slot">
-          <ins class="adsbygoogle"
-               style="display:block"
-               data-ad-client="ca-pub-8955182453510440"
-               data-ad-slot="3138863990"
-               data-ad-format="auto"
-               data-full-width-responsive="true"></ins>
-        </div>
-      </div>
-
-      <button type="button" id="save-image-btn" class="save-image-btn" onclick="fnSaveResultImage()">
-        <i class="fas fa-camera"></i>
-        <span class="save-image-text">結果画像を保存</span>
-      </button>
-      <div class="image-title-wrap">
-        <button type="button" class="try-again-btn" onclick="removeUpload()">
-          <span class="try-again-text">再試行</span>
-        </button>
-      </div>
+      {% include result-area.html
+        ranking="全体結果"
+        detail="詳細を見る"
+        save="結果画像を保存"
+        retry="再試行" %}
 
       {% include buy_me_a_coffee.html %} {% include sns_promotion.html %}
     </div>
   </div>
 
   <!-- 詳細分析モーダル -->
-  <div id="detail-modal" class="ad-overlay" style="display: none;">
+  <dialog id="detail-modal" class="ad-overlay" aria-labelledby="detail-analysis-btn">
     <div class="ad-overlay-content detail-modal-content">
-      <button type="button" class="modal-close-top" onclick="fnCloseDetailModal()">
+      <button type="button" class="modal-close-top" aria-label="閉じる" onclick="fnCloseDetailModal()">
         <i class="fas fa-times"></i>
       </button>
       <div id="modal-ad-wait">
@@ -178,7 +143,7 @@ lang: ja
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   {% include comment_section_ja.html %}
 

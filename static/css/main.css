@@ -1,5 +1,6 @@
 .site-pusher {
-  padding-top: 84px;
+  /* Preserve the existing top spacing with the in-flow Studio header. */
+  padding-top: 15px;
 }
 .container {
   display: flex;
@@ -48,6 +49,7 @@
 }
 @media only screen and (max-width: 768px) {
   .site-pusher {
+    padding-top: 19px;
     transition-duration: 0.3s;
     transform: translateX(0px);
   }
@@ -146,9 +148,14 @@
   align-items: center;
 }
 .gender-select-switch input[type="checkbox"] {
-  height: 0;
-  width: 0;
-  visibility: hidden;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.gender-select-switch input:focus-visible + label {
+  outline: 2px solid #8b4557;
+  outline-offset: 3px;
 }
 .gender-select-switch label {
   cursor: pointer;
@@ -222,6 +229,7 @@
   display: none;
   text-align: center;
   background-color: #f7f7f7;
+  overflow-wrap: anywhere;
 }
 
 .file-upload-input {
@@ -231,6 +239,11 @@
   opacity: 0;
   cursor: pointer;
   z-index: 1;
+}
+
+.image-upload-wrap:focus-within {
+  outline: 2px solid #8b4557;
+  outline-offset: 3px;
 }
 
 .image-upload-wrap {
@@ -274,29 +287,6 @@
   margin: auto;
   width: 100%;
   padding-top: 40px;
-}
-
-.result-messege {
-  font-size: 25px;
-  font-weight: 400;
-  line-height: 50px;
-  letter-spacing: 0px;
-  margin-bottom: 24px;
-}
-
-#label-container {
-  margin-top: 20px;
-  margin-bottom: 1rem;
-  width: 80%;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.image-title-wrap {
-  display: flex;
-  justify-content: center;
-  padding: 0 15px 10px 15px;
-  color: #222;
 }
 
 .try-again-btn {
@@ -450,263 +440,6 @@
 }
 /* Tips: end */
 
-/* 소속사 테스트 결과: start */
-.agency-label {
-  width: 20%;
-  text-align: left;
-  height: 2rem;
-}
-.bar-container {
-  position: relative;
-  width: 100%;
-  height: 2.7rem;
-}
-.sm-box {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 2rem;
-  border-radius: 10px;
-  width: 100%;
-  background-color: rgba(117, 204, 84, 0.2);
-}
-.sm-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 2rem;
-  border-radius: 10px;
-  background-color: rgba(117, 204, 84, 1);
-}
-.jyp-box {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 2rem;
-  border-radius: 10px;
-  width: 100%;
-  background-color: rgba(195, 140, 102, 0.2);
-}
-.jyp-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 2rem;
-  border-radius: 10px;
-  background-color: rgba(195, 140, 102, 1);
-}
-.yg-box {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 2rem;
-  border-radius: 10px;
-  width: 100%;
-  background-color: rgba(27, 175, 234, 0.2);
-}
-.yg-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 2rem;
-  border-radius: 10px;
-  background-color: rgba(27, 175, 234, 1);
-}
-.hybe-box {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 2rem;
-  border-radius: 10px;
-  width: 100%;
-  background-color: rgba(235, 166, 190, 0.2);
-}
-.hybe-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 2rem;
-  border-radius: 10px;
-  background-color: rgba(235, 166, 190, 1);
-}
-/* 소속사 테스트 결과: end */
-
-/* 상견례 테스트 결과: start */
-
-/* 공통 라벨 스타일 개선 */
-.agency-label {
-  width: 22%;
-  text-align: left;
-  height: 2.5rem;
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: #333;
-}
-
-/* 공통 바 컨테이너 스타일 */
-.bar-container {
-  position: relative;
-  width: 78%;
-  height: 2.5rem;
-}
-
-/* 퍼센트 텍스트 공통 스타일 */
-.percent-text {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  z-index: 2;
-}
-
-/* 프리패스상 - 웜톤 핑크/코랄 계열 (호감형, 청순한 이미지) */
-.freepass-box {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 2.2rem;
-  border-radius: 12px;
-  width: 100%;
-  background: linear-gradient(135deg, rgba(255, 182, 193, 0.25) 0%, rgba(255, 218, 185, 0.25) 100%);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-.freepass-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 2.2rem;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #ff6b9d 0%, #ff8a80 50%, #ffab91 100%);
-  box-shadow:
-    0 4px 15px rgba(255, 107, 157, 0.4),
-    inset 0 2px 0 rgba(255, 255, 255, 0.3),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.1);
-  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-  animation: freepassGlow 2s ease-in-out infinite alternate;
-}
-.freepass-bar::after {
-  content: '';
-  position: absolute;
-  top: 4px;
-  left: 8px;
-  right: 8px;
-  height: 8px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.1) 100%);
-}
-@keyframes freepassGlow {
-  from {
-    box-shadow:
-      0 4px 15px rgba(255, 107, 157, 0.4),
-      inset 0 2px 0 rgba(255, 255, 255, 0.3),
-      inset 0 -2px 0 rgba(0, 0, 0, 0.1);
-  }
-  to {
-    box-shadow:
-      0 4px 25px rgba(255, 138, 128, 0.6),
-      inset 0 2px 0 rgba(255, 255, 255, 0.4),
-      inset 0 -2px 0 rgba(0, 0, 0, 0.1);
-  }
-}
-.freepass-result-title {
-  font-size: 2.2rem;
-  font-weight: 800;
-  background: linear-gradient(135deg, #ff6b9d 0%, #ff8a80 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  text-shadow: none;
-  letter-spacing: -0.5px;
-}
-.freepass-result-celeb {
-  color: #d4a5a5;
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-/* 문전박대상 - 쿨톤 퍼플/그레이 계열 (시크한 이미지) */
-.reject-box {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 2.2rem;
-  border-radius: 12px;
-  width: 100%;
-  background: linear-gradient(135deg, rgba(138, 43, 226, 0.15) 0%, rgba(102, 102, 153, 0.15) 100%);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-.reject-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 2.2rem;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #9c27b0 0%, #7c4dff 50%, #536dfe 100%);
-  box-shadow:
-    0 4px 15px rgba(124, 77, 255, 0.4),
-    inset 0 2px 0 rgba(255, 255, 255, 0.25),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.15);
-  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-  animation: rejectGlow 2s ease-in-out infinite alternate;
-}
-.reject-bar::after {
-  content: '';
-  position: absolute;
-  top: 4px;
-  left: 8px;
-  right: 8px;
-  height: 8px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 100%);
-}
-@keyframes rejectGlow {
-  from {
-    box-shadow:
-      0 4px 15px rgba(124, 77, 255, 0.4),
-      inset 0 2px 0 rgba(255, 255, 255, 0.25),
-      inset 0 -2px 0 rgba(0, 0, 0, 0.15);
-  }
-  to {
-    box-shadow:
-      0 4px 25px rgba(156, 39, 176, 0.6),
-      inset 0 2px 0 rgba(255, 255, 255, 0.35),
-      inset 0 -2px 0 rgba(0, 0, 0, 0.15);
-  }
-}
-.reject-result-title {
-  font-size: 2.2rem;
-  font-weight: 800;
-  background: linear-gradient(135deg, #9c27b0 0%, #7c4dff 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  text-shadow: none;
-  letter-spacing: -0.5px;
-}
-.reject-result-celeb {
-  color: #666;
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-/* 결과 설명 (해시태그) 개선 */
-.result-explain {
-  color: #666;
-  font-size: 1rem;
-  line-height: 1.8;
-  font-weight: 500;
-  letter-spacing: 0.3px;
-}
-
-/* 바 행 간격 조정 */
-#label-container > div {
-  margin-bottom: 12px;
-}
-#label-container > div:last-child {
-  margin-bottom: 0;
-}
-
-/* 상견례 테스트 결과: end */
 
 /* share: start */
 .sns-share {
@@ -783,7 +516,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  width: 100vw;
+  width: 100%;
   height: 100px;
   background-color: #d4a5a5;
   color: #ffffff;
@@ -844,14 +577,23 @@
   * 장치: 모바일 장치 (스마트폰, 테블릿 등)
   */
 @media screen and (max-width: 767px) {
+  html:has(.content-wrapper > .google-auto-placed) {
+    scrollbar-gutter: stable;
+  }
+  .site-pusher {
+    container-type: inline-size;
+  }
   .container {
     width: 70vw;
   }
   .content-wrapper h1 {
     margin: 10px 0;
   }
-  .google-auto-placed {
-    padding-bottom: 0;
+  /* Use the page width inside the scrollbar, even in the narrower content column. */
+  .content-wrapper > .google-auto-placed,
+  .result-ad-slot {
+    min-width: 100cqi;
+    margin-inline: calc(50% - 50cqi);
   }
   .app-download-wrap {
     width: 90vw !important;
@@ -865,21 +607,6 @@
 @media screen and (max-width: 559px) {
   .container {
     width: 90vw;
-  }
-  #label-container {
-    width: 95%;
-    margin-top: 16px;
-  }
-  .result-messege {
-    line-height: 34px;
-    padding: 10px 0;
-    margin-bottom: 20px;
-  }
-  /* .result-messege 의 첫번째 div 자식요소 */
-  .result-messege > div:first-child {
-    font-size: 32px;
-    font-weight: 600;
-    padding-bottom: 10px;
   }
 }
 
@@ -1032,7 +759,7 @@
 
 /* 결과 타입별 색상 */
 .result-title.freepass {
-  background: linear-gradient(135deg, #ff6b9d 0%, #ff8a80 100%);
+  background: linear-gradient(135deg, #b32b5a, #b64147);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -1046,30 +773,73 @@
 }
 
 .result-percent.freepass {
-  color: #ff6b9d;
+  color: #b32b5a;
 }
 
 .result-percent.reject {
-  color: #7c4dff;
+  color: #6737ce;
 }
 
-/* ========================================
-   상세 분석 보기 CTA
-   ======================================== */
-.detail-cta-wrap {
-  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
-  border: 2px dashed #d4a5a5;
-  border-radius: 12px;
-  padding: 20px;
-  margin: 20px 0;
-  text-align: center;
+.result-explain {
+  max-width: 360px;
+  margin: -8px auto 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fff5f5;
+  color: #704455;
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
-.detail-cta-text {
-  font-size: 16px;
+.result-artists {
+  max-width: 360px;
+  margin: -8px auto 14px;
+  padding: 0 8px;
+}
+
+.result-artists-title {
+  margin-bottom: 8px;
+  color: #8b4557;
+  font-size: 12px;
   font-weight: bold;
-  color: #333;
-  margin-bottom: 12px;
+}
+
+.result-artists-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.result-artist-chip {
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #e9c4cf;
+  border-radius: 999px;
+  background: #fff1f5;
+  color: #5a3d4a;
+  font-size: 12px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.result-actions {
+  display: grid;
+  gap: 10px;
+  max-width: 300px;
+  margin: 0 auto;
+  padding: 0 15px 10px;
+}
+
+.result-actions button {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.2;
 }
 
 .detail-cta-btn-main {
@@ -1077,7 +847,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, #d4a5a5, #f8bbd9);
+  background: #8b4557;
   color: white;
   padding: 14px 28px;
   border-radius: 30px;
@@ -1099,7 +869,7 @@
 
 .detail-cta-btn {
   display: inline-block;
-  background: linear-gradient(135deg, #d4a5a5, #f8bbd9);
+  background: #8b4557;
   color: white;
   padding: 14px 32px;
   border-radius: 30px;
@@ -1128,9 +898,12 @@
   bottom: 0;
   width: 100%;
   height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   background: rgba(0, 0, 0, 0.9);
-  display: none;
-  z-index: 9999;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -1144,7 +917,7 @@
   text-align: center;
   max-width: 350px;
   width: 90%;
-  z-index: 10000;
+  box-sizing: border-box;
 }
 
 .ad-overlay-title {
@@ -1164,10 +937,10 @@
   position: absolute;
   top: 8px;
   right: 8px;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border: none;
-  background: rgba(0, 0, 0, 0.1);
+  background: #f1f1f1;
   border-radius: 50%;
   cursor: pointer;
   display: flex;
@@ -1332,7 +1105,7 @@
 
 .modal-result-hashtag {
   font-size: 14px;
-  color: #d4a5a5;
+  color: #8b4557;
   margin: 0 0 8px;
 }
 
@@ -1352,6 +1125,11 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+.result-agency-ranking {
+  margin: 16px 0;
+  text-align: left;
+}
+
 .agency-ranking-title {
   font-size: 18px;
   font-weight: bold;
@@ -1366,9 +1144,10 @@
 }
 
 .agency-rank-label {
-  width: 70px;
+  width: 82px;
   font-weight: bold;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .agency-rank-bar-container {
@@ -1413,7 +1192,7 @@
 .report-title {
   font-size: 20px;
   font-weight: bold;
-  color: #d4a5a5;
+  color: #8b4557;
   margin-bottom: 20px;
   padding-bottom: 12px;
   border-bottom: 2px solid #d4a5a5;
@@ -1502,7 +1281,7 @@
   }
 
   .agency-rank-label {
-    width: 60px;
+    width: 72px;
     font-size: 12px;
   }
 
@@ -1544,19 +1323,6 @@
     height: 80px;
   }
 
-  .result-image-wrap {
-    width: 150px;
-    height: 150px;
-  }
-
-  .result-title {
-    font-size: 24px;
-  }
-
-  .result-percent {
-    font-size: 40px;
-  }
-
   .analyzing-image-wrap {
     width: 160px;
     height: 160px;
@@ -1581,10 +1347,8 @@
 
 .result-ad-slot {
   width: 100%;
-  min-height: 100px;
-  margin: 20px 0;
+  margin-top: 8px;
   border-radius: 8px;
-  overflow: hidden;
 }
 
 /* 모바일에서 광고 슬롯 min-width 제거 */
@@ -1637,7 +1401,7 @@
   }
 
   .agency-rank-label {
-    width: 55px;
+    width: 68px;
     font-size: 11px;
   }
 
