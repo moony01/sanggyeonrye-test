@@ -339,7 +339,7 @@ document.addEventListener("DOMContentLoaded", function () {
       document.body.style.overflow = detailPreviousOverflow;
       clearInterval(modalProgressInterval);
       modalProgressInterval = null;
-      document.getElementById("detail-analysis-btn").focus();
+      document.getElementById("detail-analysis-btn")?.focus();
     });
   }
   var headerIcon = document.getElementById("header__icon");

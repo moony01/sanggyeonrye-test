@@ -78,16 +78,12 @@ description: "AI가 사진 한 장으로 당신의 상견례 관상을 즉시 �
 
       {% include result-area.html
         ranking="전체 결과 비율"
-        detail="상세 분석 보기"
-        save="결과 이미지 저장하기"
         retry="다른 사진으로 재시도" %}
-
-      {% include buy_me_a_coffee.html %} {% include sns_promotion.html %}
     </div>
   </div>
 
   <!-- 상세 분석 팝업 모달 -->
-  <dialog id="detail-modal" class="ad-overlay" aria-labelledby="detail-analysis-btn">
+  <dialog id="detail-modal" class="ad-overlay" aria-labelledby="detail-modal-title">
     <div class="ad-overlay-content detail-modal-content">
       <!-- 상단 닫기 버튼 -->
       <button type="button" class="modal-close-top" aria-label="닫기" onclick="fnCloseDetailModal()">
@@ -145,7 +141,7 @@ description: "AI가 사진 한 장으로 당신의 상견례 관상을 즉시 �
 
       <!-- 상세 분석 결과 -->
       <div id="modal-detail-result" style="display: none;">
-        <div class="ad-overlay-title">📊 상세 분석 결과</div>
+        <div class="ad-overlay-title" id="detail-modal-title">📊 상세 분석 결과</div>
 
         <!-- 결과 요약 (상견례 결과, 해시태그, 연예인) -->
         <div class="modal-result-summary">

@@ -85,16 +85,12 @@ lang: en
 
       {% include result-area.html
         ranking="Result Breakdown"
-        detail="View Details"
-        save="Save Result Image"
         retry="Retry" %}
-
-      {% include buy_me_a_coffee.html %} {% include sns_promotion.html %}
     </div>
   </div>
 
   <!-- Detail Analysis Modal -->
-  <dialog id="detail-modal" class="ad-overlay" aria-labelledby="detail-analysis-btn">
+  <dialog id="detail-modal" class="ad-overlay" aria-labelledby="detail-modal-title">
     <div class="ad-overlay-content detail-modal-content">
       <button type="button" class="modal-close-top" aria-label="Close" onclick="fnCloseDetailModal()">
         <i class="fas fa-times"></i>
@@ -126,7 +122,7 @@ lang: en
         <div id="ad-analyzing-slot" class="ad-overlay-slot" style="margin-top: 16px; min-height: 100px;"></div>
       </div>
       <div id="modal-detail-result" style="display: none;">
-        <div class="ad-overlay-title">📊 Detailed Analysis</div>
+        <div class="ad-overlay-title" id="detail-modal-title">📊 Detailed Analysis</div>
         <div class="modal-result-summary">
           <p class="modal-result-title" id="modal-result-title"></p>
           <p class="modal-result-hashtag" id="modal-result-hashtag"></p>
