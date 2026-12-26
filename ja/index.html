@@ -82,16 +82,12 @@ lang: ja
 
       {% include result-area.html
         ranking="全体結果"
-        detail="詳細を見る"
-        save="結果画像を保存"
         retry="再試行" %}
-
-      {% include buy_me_a_coffee.html %} {% include sns_promotion.html %}
     </div>
   </div>
 
   <!-- 詳細分析モーダル -->
-  <dialog id="detail-modal" class="ad-overlay" aria-labelledby="detail-analysis-btn">
+  <dialog id="detail-modal" class="ad-overlay" aria-labelledby="detail-modal-title">
     <div class="ad-overlay-content detail-modal-content">
       <button type="button" class="modal-close-top" aria-label="閉じる" onclick="fnCloseDetailModal()">
         <i class="fas fa-times"></i>
@@ -123,7 +119,7 @@ lang: ja
         <div id="ad-analyzing-slot" class="ad-overlay-slot" style="margin-top: 16px; min-height: 100px;"></div>
       </div>
       <div id="modal-detail-result" style="display: none;">
-        <div class="ad-overlay-title">📊 詳細分析結果</div>
+        <div class="ad-overlay-title" id="detail-modal-title">📊 詳細分析結果</div>
         <div class="modal-result-summary">
           <p class="modal-result-title" id="modal-result-title"></p>
           <p class="modal-result-hashtag" id="modal-result-hashtag"></p>
