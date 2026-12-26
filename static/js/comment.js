@@ -49,6 +49,7 @@ const MESSAGES = {
     password_empty: "비밀번호를 입력해주세요.",
     password_wrong: "비밀번호가 일치하지 않습니다.",
     delete_success: "댓글이 삭제되었습니다.",
+    deleted_comment: "삭제된 댓글입니다.",
     update_success: "댓글이 수정되었습니다.",
     post_success: "댓글이 등록되었습니다!",
     fail: "오류가 발생했습니다.",
@@ -79,6 +80,7 @@ const MESSAGES = {
     password_empty: "Please enter password.",
     password_wrong: "Incorrect password.",
     delete_success: "Comment deleted.",
+    deleted_comment: "This comment was deleted.",
     update_success: "Comment updated.",
     post_success: "Comment posted!",
     fail: "An error occurred.",
@@ -110,6 +112,7 @@ const MESSAGES = {
     password_empty: "パスワードを入力してください。",
     password_wrong: "パスワードが一致しません。",
     delete_success: "コメントが削除されました。",
+    deleted_comment: "削除されたコメントです。",
     update_success: "コメントが修正されました。",
     post_success: "コメントが登録されました！",
     fail: "エラーが発生しました。",
@@ -140,6 +143,7 @@ const MESSAGES = {
     password_empty: "请输入密码。",
     password_wrong: "密码不正确。",
     delete_success: "评论已删除。",
+    deleted_comment: "此评论已删除。",
     update_success: "评论已修改。",
     post_success: "评论已发布！",
     fail: "发生错误。",
@@ -234,6 +238,7 @@ const MESSAGES = {
     password_empty: "Masukkan kata sandi.",
     password_wrong: "Kata sandi salah.",
     delete_success: "Dihapus.",
+    deleted_comment: "Komentar ini telah dihapus.",
     update_success: "Diperbarui.",
     post_success: "Terposting!",
     fail: "Kesalahan.",
@@ -264,6 +269,7 @@ const MESSAGES = {
     password_empty: "Nhập mật khẩu.",
     password_wrong: "Sai mật khẩu.",
     delete_success: "Đã xóa.",
+    deleted_comment: "Bình luận này đã bị xóa.",
     update_success: "Đã cập nhật.",
     post_success: "Đã đăng!",
     fail: "Lỗi.",
@@ -415,6 +421,8 @@ function t(key, params = {}) {
  * - 비밀번호 제외하고 조회
  */
 const ITEMS_PER_PAGE = 10;
+const COMMENT_FIELDS = "id, created_at, nickname, content, face_type, parent_id, deleted_at";
+let currentCommentPage = 1;
 let commentRequest = 0;
 let hasCommentPage = false;
 
@@ -432,11 +440,12 @@ async function fetchComments(page = 1, pageButton = null) {
     if (!client) throw new Error("Comments client unavailable");
     const response = await client
       .from("sgt_comments")
-      .select("id, created_at, nickname, content, face_type, parent_id", {
+      .select(COMMENT_FIELDS, {
         count: "exact",
       })
       .is("parent_id", null)
       .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
       .range(from, to);
 
     if (response.error || !Array.isArray(response.data) || !Number.isInteger(response.count)) {
@@ -451,14 +460,18 @@ async function fetchComments(page = 1, pageButton = null) {
 
   if (request !== commentRequest) return;
 
+  const lastPage = Math.max(1, Math.ceil(count / ITEMS_PER_PAGE));
+  if (page > lastPage) return fetchComments(lastPage, pageButton);
+
   let replies = [];
   if (comments.length) {
     try {
       const response = await client
         .from("sgt_comments")
-        .select("id, created_at, nickname, content, face_type, parent_id")
+        .select(COMMENT_FIELDS)
         .in("parent_id", comments.map((comment) => comment.id))
-        .order("created_at", { ascending: true });
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true });
 
       if (response.error || !Array.isArray(response.data)) {
         throw new Error("Replies response unavailable");
@@ -491,6 +504,7 @@ function renderCommentPage(comments, replies, count, page) {
   document.getElementById("comment-count").textContent = count;
   renderComments(comments, replies);
   renderPagination(count, page);
+  currentCommentPage = page;
   hasCommentPage = true;
 }
 
@@ -646,6 +660,13 @@ function renderComments(comments, replies) {
  * 단일 댓글 렌더링
  */
 function renderSingleComment(comment, isReply = false) {
+  if (comment.deleted_at) {
+    const itemClass = isReply ? "comment-item comment-reply" : "comment-item";
+    return `<div class="${itemClass}" id="comment-${comment.id}">
+      <p class="cmt-text">${t("deleted_comment")}</p>
+    </div>`;
+  }
+
   const dateObj = new Date(comment.created_at);
   const dateStr = `${dateObj.getFullYear()}.${String(dateObj.getMonth() + 1).padStart(2, "0")}.${String(dateObj.getDate()).padStart(2, "0")}`;
 
@@ -678,8 +699,8 @@ function renderSingleComment(comment, isReply = false) {
             <div class="cmt-right-group">
                 <span class="cmt-date">${dateStr}</span>
                 <div class="more-menu-container">
-                    <button class="btn-more" onclick="toggleMenu(${comment.id}, event)" aria-label="${t("more_options")}">
-                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    <button type="button" class="btn-more" onclick="toggleMenu(event)" aria-label="${t("more_options")}" aria-expanded="false" aria-controls="menu-${comment.id}">
+                        <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
                     </button>
                     <div id="menu-${comment.id}" class="more-dropdown">
                         <button onclick="handleEdit(${comment.id}, this.closest('.comment-item').querySelector('.cmt-text').textContent)">
@@ -775,13 +796,13 @@ async function handleDelete(id) {
     if (error) throw error;
 
     if (success) {
+      if (replyingToId === id) cancelReply(false);
       alert(t("delete_success"));
-      fetchComments();
+      await fetchComments(currentCommentPage);
     } else {
       alert(t("password_wrong"));
     }
-  } catch (err) {
-    console.error("댓글 삭제 오류:", err);
+  } catch {
     alert(t("fail"));
   }
 }
@@ -798,6 +819,10 @@ async function handleEdit(id, oldContent) {
   if (newContent === null) return;
   if (newContent.trim() === "") {
     alert(t("comment_empty"));
+    return;
+  }
+  if (newContent.trim().length > 500) {
+    alert(t("comment_too_long"));
     return;
   }
 
@@ -818,12 +843,11 @@ async function handleEdit(id, oldContent) {
 
     if (success) {
       alert(t("update_success"));
-      fetchComments();
+      await fetchComments(currentCommentPage);
     } else {
       alert(t("password_wrong"));
     }
-  } catch (err) {
-    console.error("댓글 수정 오류:", err);
+  } catch {
     alert(t("fail"));
   }
 }
@@ -891,8 +915,7 @@ async function postComment() {
 
     alert(t("post_success"));
     fetchComments();
-  } catch (err) {
-    console.error("댓글 등록 실패:", err);
+  } catch {
     alert(t("fail"));
   }
 }
@@ -910,29 +933,41 @@ function escapeHtml(text) {
 /**
  * 더보기 메뉴 토글
  */
-function toggleMenu(id, event) {
-  event.stopPropagation(); // 버튼 클릭 시 이벤트 전파 방지
-  const menu = document.getElementById(`menu-${id}`);
-
-  // 다른 열린 메뉴들 닫기
-  document.querySelectorAll(".more-dropdown").forEach((el) => {
-    if (el.id !== `menu-${id}`) {
-      el.classList.remove("show");
-    }
-  });
-
+function setMenuExpanded(trigger, expanded) {
+  const menu = document.getElementById(trigger.getAttribute("aria-controls"));
   if (menu) {
-    menu.classList.toggle("show");
+    menu.classList.toggle("show", expanded);
+    trigger.setAttribute("aria-expanded", String(expanded));
   }
 }
 
-// 외부 클릭 시 모든 메뉴 닫기
-document.addEventListener("click", (e) => {
-  if (!e.target.closest(".more-menu-container")) {
-    document.querySelectorAll(".more-dropdown").forEach((el) => {
-      el.classList.remove("show");
-    });
+function closeCommentMenus(except) {
+  for (const trigger of document.querySelectorAll('.btn-more[aria-expanded="true"]')) {
+    if (trigger !== except) setMenuExpanded(trigger, false);
   }
+}
+
+function toggleMenu(event) {
+  event.stopPropagation();
+  const trigger = event.currentTarget;
+  const expanded = trigger.getAttribute("aria-expanded") !== "true";
+  closeCommentMenus(trigger);
+  setMenuExpanded(trigger, expanded);
+}
+
+document.addEventListener("click", (event) => {
+  if (!event.target.closest?.(".more-menu-container")) closeCommentMenus();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const container = event.target.closest?.(".more-menu-container");
+  const trigger = container?.querySelector('.btn-more[aria-expanded="true"]');
+  if (!trigger) return;
+
+  event.preventDefault();
+  setMenuExpanded(trigger, false);
+  trigger.focus();
 });
 
 window.toggleMenu = toggleMenu;
