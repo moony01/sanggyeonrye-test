@@ -20,6 +20,8 @@ exclude:
   - SECURITY_AUDIT.md
   - CLAUDE.md
   - doc
+  - db_schema
+  - tests
   - node_modules
   - package.json
   - package-lock.json
