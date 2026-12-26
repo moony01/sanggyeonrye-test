@@ -35,11 +35,50 @@ function rows(query, columns = candidateFields) {
   return response;
 }
 
-function post(nickname, content, password, parentId = null) {
-  const response = request("/sgt_comments", "POST",
+function insert(nickname, content, password, parentId) {
+  return request("/sgt_comments", "POST",
     [{ nickname, password, content, face_type: "unknown", parent_id: parentId }]);
+}
+
+function post(nickname, content, password, parentId = null) {
+  const response = insert(nickname, content, password, parentId);
   assert.equal(response.status, 201, "the deployed insert payload must be accepted");
   assert.equal(response.data, null, "insert returns no representation");
+}
+
+function checkInsertPassword(nickname, content, validPassword, parentId = null) {
+  const kind = parentId === null ? "root" : "reply";
+  const reload = () => rows("order=id.asc");
+  for (const [input, password] of [["empty", ""], ["whitespace", "   "]]) {
+    const before = reload();
+    assert.equal(before.count, before.data.length);
+    const response = insert(nickname, content, password, parentId);
+    assert.ok([401, 403].includes(response.status), kind + " must reject " + input);
+    assert.equal(response.data.code, "42501");
+    const after = reload();
+    assert.equal(after.count, before.count);
+    assert.deepEqual(after.data, before.data);
+    console.log("SGT synthetic INSERT evidence " + JSON.stringify({
+      kind, input, status: response.status, code: response.data.code,
+      before: before.count, after: after.count, publicRowsUnchanged: true,
+    }));
+  }
+
+  const before = reload();
+  post(nickname, content, validPassword, parentId);
+  const after = reload();
+  assert.equal(after.count, before.count + 1);
+  assert.deepEqual(after.data.slice(0, -1), before.data);
+  const inserted = after.data.at(-1);
+  assert.equal(inserted.nickname, nickname);
+  assert.equal(inserted.content, content);
+  assert.equal(inserted.parent_id, parentId);
+  assert.equal(inserted.deleted_at, null);
+  console.log("SGT synthetic INSERT evidence " + JSON.stringify({
+    kind, input: "valid", status: 201, before: before.count, after: after.count,
+    insertedRowReloaded: true, previousRowsUnchanged: true,
+  }));
+  return inserted;
 }
 
 function rpc(action, id, password, content) {
@@ -92,9 +131,8 @@ function runCandidate() {
   }]);
   assert.equal(rows("id=eq.1").data[0].content, "긴급 기준선 원글");
   const rootContent = "타인 답글을 보존할 합성 원글";
-  post("합성 원글 작성자", rootContent, "candidate-root-fixture");
-  const [root] = rows("content=eq." + encodeURIComponent(rootContent)).data;
-  post("독립 답글 작성자", "독립 관리할 합성 답글", "candidate-reply-fixture", root.id);
+  const root = checkInsertPassword("합성 원글 작성자", rootContent, "candidate-root-fixture");
+  checkInsertPassword("독립 답글 작성자", "독립 관리할 합성 답글", "candidate-reply-fixture", root.id);
   post("다른 답글 작성자", "검증 후 남는 합성 답글", "candidate-other-fixture", root.id);
   const replyQuery = "parent_id=eq." + root.id + "&order=created_at.asc,id.asc";
   const repliesBefore = rows(replyQuery).data;
