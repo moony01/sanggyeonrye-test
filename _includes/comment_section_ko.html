@@ -4,7 +4,7 @@
     <!-- 카드 헤더 (타이틀 + 공유하기) -->
     <div class="card-header">
       <div class="card-title-group">
-        <h3 class="card-title">댓글 남기기</h3>
+        <h3 class="card-title"><label for="cmt-content">댓글 남기기</label></h3>
         <span class="card-count" id="comment-count">—</span>
       </div>
 
@@ -61,35 +61,25 @@
     </div>
 
     <!-- 입력 폼 영역 -->
-    <div class="comment-form-container">
+    {% include comment_login.html %}
+    <div class="comment-form-container" hidden>
       <div class="input-row">
-        <select id="cmt-facetype" class="cmt-input cmt-select" aria-label="분석 결과 선택 (선택사항)">
-          <option value="unknown">결과 (선택)</option>
-          <option value="FREEPASS">프리패스상 🚪</option>
-          <option value="MOONJEON">문전박대상 🔒</option>
-          <option value="etc">기타/모름</option>
-        </select>
         <input
           type="text"
           id="cmt-nickname"
+          autocomplete="off"
           class="cmt-input"
-          placeholder="닉네임 (필수)"
-          aria-label="닉네임 (필수)"
-          maxlength="20"
-        />
-        <input
-          type="password"
-          id="cmt-password"
-          class="cmt-input"
-          placeholder="비밀번호 (수정/삭제용)"
-          aria-label="비밀번호 (수정/삭제용)"
-          maxlength="20"
+          readonly
+          tabindex="-1"
+          dir="auto"
+          aria-label="닉네임"
         />
       </div>
       <div class="textarea-wrapper">
         <div id="reply-indicator" class="reply-indicator" style="display: none;"></div>
         <textarea
           id="cmt-content"
+          autocomplete="off"
           class="cmt-textarea"
           placeholder="소중한 댓글을 남겨주세요. (최대 500자)"
           aria-label="소중한 댓글을 남겨주세요. (최대 500자)"

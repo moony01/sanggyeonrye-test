@@ -5,7 +5,7 @@
     <!-- Card Header (Title + Share) -->
     <div class="card-header">
       <div class="card-title-group">
-        <h3 class="card-title">Để lại bình luận</h3>
+        <h3 class="card-title"><label for="cmt-content">Để lại bình luận</label></h3>
         <span class="card-count" id="comment-count">—</span>
       </div>
 
@@ -61,35 +61,25 @@
       </div>
     </div>
     <!-- Input Form Area -->
-    <div class="comment-form-container">
+    {% include comment_login.html %}
+    <div class="comment-form-container" hidden>
       <div class="input-row">
-        <select id="cmt-facetype" class="cmt-input cmt-select" aria-label="Chọn kết quả (Tùy chọn)">
-          <option value="unknown">Kết quả (tùy chọn)</option>
-          <option value="FREEPASS">Tướng Đỗ Ngay</option>
-          <option value="MOONJEON">Tướng Bị Từ Chối</option>
-          <option value="etc">Khác / Không rõ</option>
-        </select>
         <input
           type="text"
           id="cmt-nickname"
+          autocomplete="off"
           class="cmt-input"
-          placeholder="Biệt danh (Bắt buộc)"
-          aria-label="Biệt danh (Bắt buộc)"
-          maxlength="20"
-        />
-        <input
-          type="password"
-          id="cmt-password"
-          class="cmt-input"
-          placeholder="Mật khẩu (để sửa/xóa)"
-          aria-label="Mật khẩu (để sửa/xóa)"
-          maxlength="20"
+          readonly
+          tabindex="-1"
+          dir="auto"
+          aria-label="Biệt danh"
         />
       </div>
       <div class="textarea-wrapper">
         <div id="reply-indicator" class="reply-indicator" style="display: none;"></div>
         <textarea
           id="cmt-content"
+          autocomplete="off"
           class="cmt-textarea"
           placeholder="Để lại bình luận của bạn tại đây. (Tối đa 500 ký tự)"
           aria-label="Để lại bình luận của bạn tại đây. (Tối đa 500 ký tự)"

@@ -5,7 +5,7 @@
     <!-- Card Header (Title + Share) -->
     <div class="card-header">
       <div class="card-title-group">
-        <h3 class="card-title">コメントを残す</h3>
+        <h3 class="card-title"><label for="cmt-content">コメントを残す</label></h3>
         <span class="card-count" id="comment-count">—</span>
       </div>
 
@@ -61,35 +61,25 @@
       </div>
     </div>
     <!-- Input Form Area -->
-    <div class="comment-form-container">
+    {% include comment_login.html %}
+    <div class="comment-form-container" hidden>
       <div class="input-row">
-        <select id="cmt-facetype" class="cmt-input cmt-select" aria-label="分析結果を選択（任意）">
-          <option value="unknown">結果（任意）</option>
-          <option value="FREEPASS">フリーパス相</option>
-          <option value="MOONJEON">門前払い相</option>
-          <option value="etc">その他 / 不明</option>
-        </select>
         <input
           type="text"
           id="cmt-nickname"
+          autocomplete="off"
           class="cmt-input"
-          placeholder="ニックネーム（必須）"
-          aria-label="ニックネーム（必須）"
-          maxlength="20"
-        />
-        <input
-          type="password"
-          id="cmt-password"
-          class="cmt-input"
-          placeholder="パスワード（修正・削除用）"
-          aria-label="パスワード（修正・削除用）"
-          maxlength="20"
+          readonly
+          tabindex="-1"
+          dir="auto"
+          aria-label="ニックネーム"
         />
       </div>
       <div class="textarea-wrapper">
         <div id="reply-indicator" class="reply-indicator" style="display: none;"></div>
         <textarea
           id="cmt-content"
+          autocomplete="off"
           class="cmt-textarea"
           placeholder="ここにコメントを残してください。（最大500文字）"
           aria-label="ここにコメントを残してください。（最大500文字）"

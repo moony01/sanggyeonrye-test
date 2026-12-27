@@ -5,7 +5,7 @@
     <!-- Card Header (Title + Share) -->
     <div class="card-header">
       <div class="card-title-group">
-        <h3 class="card-title">Leave a Comment</h3>
+        <h3 class="card-title"><label for="cmt-content">Leave a Comment</label></h3>
         <span class="card-count" id="comment-count">—</span>
       </div>
 
@@ -61,35 +61,25 @@
       </div>
     </div>
     <!-- Input Form Area -->
-    <div class="comment-form-container">
+    {% include comment_login.html %}
+    <div class="comment-form-container" hidden>
       <div class="input-row">
-        <select id="cmt-facetype" class="cmt-input cmt-select" aria-label="Select Analysis Result (Optional)">
-          <option value="unknown">Result (optional)</option>
-          <option value="FREEPASS">Free Pass Type</option>
-          <option value="MOONJEON">Rejected Type</option>
-          <option value="etc">Other / Unknown</option>
-        </select>
         <input
           type="text"
           id="cmt-nickname"
+          autocomplete="off"
           class="cmt-input"
-          placeholder="Nickname (Required)"
-          aria-label="Nickname (Required)"
-          maxlength="20"
-        />
-        <input
-          type="password"
-          id="cmt-password"
-          class="cmt-input"
-          placeholder="Password (for edit/delete)"
-          aria-label="Password (for edit/delete)"
-          maxlength="20"
+          readonly
+          tabindex="-1"
+          dir="auto"
+          aria-label="Nickname"
         />
       </div>
       <div class="textarea-wrapper">
         <div id="reply-indicator" class="reply-indicator" style="display: none;"></div>
         <textarea
           id="cmt-content"
+          autocomplete="off"
           class="cmt-textarea"
           placeholder="Leave your comment here. (Max 500 chars)"
           aria-label="Leave your comment here. (Max 500 chars)"

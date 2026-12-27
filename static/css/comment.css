@@ -188,6 +188,16 @@
   background: #fafafa;
   transform: none; /* Remove transform on hover for list items for stability */
 }
+.comment-item:focus,
+.cmt-textarea:focus-visible,
+.comment-item .btn-more:focus-visible,
+.comment-item .btn-reply:focus-visible {
+  outline: 2px solid var(--cmt-primary-dark);
+  outline-offset: 2px;
+}
+.comment-item:focus {
+  outline-offset: -3px;
+}
 
 /* Layout: Top (User + Date) */
 .cmt-top {
@@ -954,4 +964,39 @@
 .pagination-read-error-below {
   inset-block-start: 100%;
   inset-block-end: auto;
+}
+
+/* The shared header owns sign-in when available. */
+.comment-section-wrapper [hidden] {
+  display: none !important;
+}
+
+#comment-login,
+#comment-status {
+  padding: 1rem clamp(12px, 4vw, 2rem);
+  margin: 0;
+  color: var(--cmt-text-main);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+#comment-providers {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+}
+
+#comment-providers .cmt-btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  width: auto;
+}
+
+#comment-login-message {
+  margin: 0;
+}
+
+#comment-status {
+  background: var(--cmt-surface);
 }

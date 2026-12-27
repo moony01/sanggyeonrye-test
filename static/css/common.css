@@ -1,5 +1,6 @@
 body {
   width: 100%;
+  margin-inline: 0;
   height: 100vh;
   font-family: "Jua", sans-serif;
   font-size: 18px;

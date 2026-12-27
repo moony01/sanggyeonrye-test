@@ -217,27 +217,20 @@ function runCandidate() {
 
 const browserClient = String.raw`
 window.fn_sendFB = () => {};
-window.supabase = {
-  createClient() {
-    return {
-      rpc: async () => ({ error: true }),
-      from() {
-        const query = new URLSearchParams();
-        const sorts = [];
-        return {
-          select(columns) { query.set("select", columns.replaceAll(" ", "")); return this; },
-          is(field) { query.set(field, "is.null"); return this; },
-          in(field, values) { query.set(field, "in.(" + values.join(",") + ")"); return this; },
-          order(field, options) { sorts.push(field + (options.ascending ? ".asc" : ".desc")); return this; },
-          range(start, end) { query.set("offset", start); query.set("limit", end - start + 1); return this; },
-          insert: async () => ({ error: true }),
-          then(resolve, reject) {
-            query.set("order", sorts.join(","));
-            return fetch("/fixture/comments?" + query).then((res) => res.json()).then(resolve, reject);
-          },
-        };
-      },
-    };
+window.MoonyAuth = {
+  session: async () => ({user:null}),
+  subscribe: () => () => {},
+  async comment(app, op, {page}) {
+    if (app !== "sanggyeonrye-test" || op !== "list") throw new Error();
+    async function read(params) {
+      const query = new URLSearchParams({select:"id,created_at,nickname,content,face_type,parent_id,deleted_at", ...params});
+      const response = await fetch("/fixture/comments?" + query);
+      if (!response.ok) throw new Error();
+      return response.json();
+    }
+    const {data:comments,count} = await read({parent_id:"is.null",order:"created_at.desc,id.desc",limit:10,offset:(page-1)*10});
+    const replies = comments.length ? (await read({parent_id:"in.(" + comments.map(c=>c.id).join(",") + ")",order:"created_at.asc,id.asc"})).data : [];
+    return {comments,replies,count,page};
   },
 };
 `;
@@ -247,6 +240,7 @@ function preview() {
   assert.equal(manifest.candidateSha256, process.env.SGT_QA_TESTED_CANDIDATE,
     "Preview files must match the candidate that passed this run");
   const html = files.get("_includes/comment_section_ko.html").toString("utf8")
+    .replace("{% include comment_login.html %}", files.get("_includes/comment_login.html").toString("utf8"))
     .replace("{% include comment_list.html %}", files.get("_includes/comment_list.html").toString("utf8"));
   const page = '<!doctype html><html lang="ko"><meta charset="utf-8"><title>상견례 합성 댓글 검증</title>'
     + '<meta name="viewport" content="width=device-width,initial-scale=1">'

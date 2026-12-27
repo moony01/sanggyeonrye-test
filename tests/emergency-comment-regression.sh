@@ -16,7 +16,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-db=$(docker run -d --pull never --network none --read-only --cap-drop ALL \
+db=$(docker run -d --pull never --network none --read-only --cap-drop ALL --label sgt.qa.disposable=yes \
   --tmpfs /tmp:rw,nosuid,nodev,mode=1777 --user postgres --entrypoint bash \
   public.ecr.aws/supabase/postgres:17.6.1.166 -ec '
     export LC_ALL=C
@@ -43,6 +43,21 @@ for ((attempt=0; attempt<40; attempt++)); do
   if docker exec "$db" pg_isready -q -h /tmp/sgt-test; then break; fi
   sleep 0.25
 done
+
+if [[ ${1:-} == --members ]]; then
+  {
+    printf '%s\n' 'CREATE ROLE anon NOLOGIN;' 'CREATE ROLE authenticated NOLOGIN;' \
+      'CREATE ROLE authenticator LOGIN NOINHERIT;' 'GRANT anon, authenticated TO authenticator;'
+    cat tests/sgt-auth.fixture.sql db_schema/sgt_tables.sql tests/sgt-before48.sql db_schema/sgt_comment_permissions.sql
+  } | psql_local
+  node tests/sgt-member-db.js "$db" transition
+  start_api
+  node tests/sgt-member-db.js "$db" public
+  SGT_SYNTHETIC_CONTAINER="$db" node --test tests/comment-client.test.js
+  [[ $(node tests/emergency-comment-candidate.js --hash) == "$candidate" ]]
+  printf 'SGT member candidate passed %s\n' "$candidate"
+  exit 0
+fi
 
 {
   printf '%s\n' \
