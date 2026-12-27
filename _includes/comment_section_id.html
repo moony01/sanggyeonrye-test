@@ -61,35 +61,34 @@
       </div>
     </div>
     <!-- Input Form Area -->
-    {% include comment_login.html %}
-    <div class="comment-form-container" hidden>
-      <div class="input-row">
+    <div class="comment-form-container">
+      <div id="reply-indicator" class="reply-indicator" style="display: none;"></div>
+      <textarea
+        id="cmt-content"
+        autocomplete="off"
+        class="cmt-textarea"
+        placeholder="Tulis komentar Anda di sini. (Maks 500 karakter)"
+        aria-label="Tulis komentar Anda di sini. (Maks 500 karakter)"
+        aria-describedby="comment-error comment-status"
+        maxlength="500"
+      ></textarea>
+      {% include comment_login.html %}
+      <div class="submit-wrap">
+        <p id="comment-login-message" tabindex="-1">Masuk untuk mengirim.</p>
         <input
           type="text"
           id="cmt-nickname"
           autocomplete="off"
           class="cmt-input"
+          hidden
           readonly
           tabindex="-1"
           dir="auto"
           aria-label="Nama panggilan"
         />
-      </div>
-      <div class="textarea-wrapper">
-        <div id="reply-indicator" class="reply-indicator" style="display: none;"></div>
-        <textarea
-          id="cmt-content"
-          autocomplete="off"
-          class="cmt-textarea"
-          placeholder="Tulis komentar Anda di sini. (Maks 500 karakter)"
-          aria-label="Tulis komentar Anda di sini. (Maks 500 karakter)"
-          maxlength="500"
-        ></textarea>
-        <div class="submit-wrap">
-          <button type="button" class="cmt-btn" onclick="postComment()">
-            Kirim
-          </button>
-        </div>
+        <button type="button" class="cmt-btn" id="comment-submit" onclick="postComment()">
+          Kirim
+        </button>
       </div>
     </div>
 

@@ -61,35 +61,34 @@
       </div>
     </div>
     <!-- Input Form Area -->
-    {% include comment_login.html %}
-    <div class="comment-form-container" hidden>
-      <div class="input-row">
+    <div class="comment-form-container">
+      <div id="reply-indicator" class="reply-indicator" style="display: none;"></div>
+      <textarea
+        id="cmt-content"
+        autocomplete="off"
+        class="cmt-textarea"
+        placeholder="Để lại bình luận của bạn tại đây. (Tối đa 500 ký tự)"
+        aria-label="Để lại bình luận của bạn tại đây. (Tối đa 500 ký tự)"
+        aria-describedby="comment-error comment-status"
+        maxlength="500"
+      ></textarea>
+      {% include comment_login.html %}
+      <div class="submit-wrap">
+        <p id="comment-login-message" tabindex="-1">Vui lòng đăng nhập để gửi.</p>
         <input
           type="text"
           id="cmt-nickname"
           autocomplete="off"
           class="cmt-input"
+          hidden
           readonly
           tabindex="-1"
           dir="auto"
           aria-label="Biệt danh"
         />
-      </div>
-      <div class="textarea-wrapper">
-        <div id="reply-indicator" class="reply-indicator" style="display: none;"></div>
-        <textarea
-          id="cmt-content"
-          autocomplete="off"
-          class="cmt-textarea"
-          placeholder="Để lại bình luận của bạn tại đây. (Tối đa 500 ký tự)"
-          aria-label="Để lại bình luận của bạn tại đây. (Tối đa 500 ký tự)"
-          maxlength="500"
-        ></textarea>
-        <div class="submit-wrap">
-          <button type="button" class="cmt-btn" onclick="postComment()">
-            Gửi
-          </button>
-        </div>
+        <button type="button" class="cmt-btn" id="comment-submit" onclick="postComment()">
+          Gửi
+        </button>
       </div>
     </div>
 

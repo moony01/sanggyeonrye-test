@@ -64,8 +64,12 @@ function loadCommentClient(session = guest, storage = new Map(), lang = "en") {
         focus() {},
         replaceChildren() {},
         querySelector: node,
-        setAttribute() {},
-        addEventListener() {},
+        setAttribute(k, v) { this[k] = String(v); },
+        removeAttribute(k) { delete this[k]; },
+        setSelectionRange(start, end, direction) {
+          Object.assign(this, { selectionStart: start, selectionEnd: end, selectionDirection: direction });
+        },
+        addEventListener(type, fn) { this["on" + type] = fn; },
         getBoundingClientRect: () => ({ top: 0, bottom: 15 }),
         scrollIntoView() {},
       });
@@ -75,6 +79,7 @@ function loadCommentClient(session = guest, storage = new Map(), lang = "en") {
   const context = vm.createContext({
     window: {
       MoonyAuth: auth,
+      location: { pathname: "/sanggyeonrye-test/" + (lang === "ko" ? "" : lang + "/") },
       innerHeight: 680,
       scrollY: 88,
       scrollTo() {},
@@ -133,7 +138,7 @@ test("anonymous and incomplete verification read but cannot post, edit or delete
     await h.ready();
     assert.match(h.node("comment-list").innerHTML, /Public/);
     assert.doesNotMatch(h.node("comment-list").innerHTML, /handleEdit|handleDelete/);
-    assert.equal(h.node("form").hidden, true);
+    assert.equal(h.node("cmt-nickname").hidden, true);
     h.fill();
     await h.context.postComment();
     await h.context.handleDelete(31);
@@ -145,7 +150,7 @@ test("anonymous and incomplete verification read but cannot post, edit or delete
 test("explicit root, reply, edit and delete actions send no password, result or uid", async () => {
   const h = loadCommentClient(member);
   await h.ready();
-  assert.equal(h.node("form").hidden, false);
+  assert.equal(h.node("cmt-nickname").hidden, false);
   assert.equal(h.writes.length, 0);
   h.fill();
   await h.context.postComment();
@@ -172,7 +177,7 @@ test("all six locales skip the read-only profile name and accept content alone",
     assert.equal(h.doc.activeElement, h.doc.body);
     assert.equal(h.context.window.scrollY, 0);
     assert.equal(h.node("cmt-nickname").value, session.nickname.trim(), "profile not filled");
-    assert.equal(h.node("form").hidden, false);
+    assert.equal(h.node("cmt-nickname").hidden, false);
     h.fill();
     await h.context.postComment();
     assert.deepEqual(h.writes, [["create", { nickname: session.nickname.trim(), content: "Draft", parent_id: null }]]);
@@ -199,16 +204,15 @@ test("only a valid top-level nickname can create, even if a field or nested user
     assert.ok(h.row(31), "public thread must remain available");
     assert.ok(h.button(31, "btn-more"), "owner rights do not depend on the display name");
     h.context.startReply(31, h.button(31, "btn-reply"));
-    assert.equal(h.doc.activeElement, h.node("comment-login-message"));
-    assert.equal(h.node("comment-login").hidden, false);
-    assert.equal(h.node("comment-providers").hidden, true);
+    assert.equal(h.doc.activeElement, h.node("cmt-content"));
+    assert.equal(h.node("comment-login-message").hidden, false);
     assert.match(h.node("comment-login-message").textContent, /ニックネーム/);
-    assert.equal(h.node("form").hidden, true);
+    assert.equal(h.node("cmt-nickname").hidden, true);
     h.node("cmt-nickname").value = "Forged";
     h.fill();
     await h.context.postComment();
     assert.equal(h.writes.length, 0);
-    assert.equal(vm.runInContext("replyingToId", h.context), null);
+    assert.equal(vm.runInContext("replyingToId", h.context), 31);
   }
   const h = returnClient(member, new Map());
   await h.ready();
@@ -262,7 +266,7 @@ test("a delayed verification cannot replace a newer profile or send an obsolete 
   await h.context.postComment();
   assert.equal(h.writes.length, 0);
   assert.equal(h.node("cmt-nickname").value, "");
-  assert.equal(h.node("form").hidden, true);
+  assert.equal(h.node("cmt-nickname").hidden, true);
   h.auth.session = async () => current;
   await h.auth.notify(current);
   assert.equal(h.node("cmt-content").value, " Draft ");
@@ -395,7 +399,7 @@ test("late session and list cannot restore old account controls or drafts", asyn
   late.resolve(page);
   await reading;
   await tick();
-  assert.equal(h.node("form").hidden, true);
+  assert.equal(h.node("cmt-nickname").hidden, true);
   assert.doesNotMatch(h.node("comment-list").innerHTML, /handleEdit/);
   const stale = Promise.withResolvers();
   h.auth.session = () => stale.promise;
@@ -404,7 +408,7 @@ test("late session and list cannot restore old account controls or drafts", asyn
   h.listeners.get("visibilitychange")();
   stale.resolve(member);
   await tick();
-  assert.equal(h.node("form").hidden, true);
+  assert.equal(h.node("cmt-nickname").hidden, true);
   assert.equal(h.writes.length, 0);
 });
 
@@ -416,13 +420,13 @@ test("revalidate before writing and on bfcache restore; clear when leaving", asy
   await h.context.postComment();
   assert.equal(h.writes.length, 0);
   h.events.get("pagehide")();
-  assert.equal(h.node("form").hidden, true);
+  assert.equal(h.node("cmt-nickname").hidden, true);
   h.auth.session = async () => {
     throw new Error("offline");
   };
   h.events.get("pageshow")({ persisted: true });
   await tick();
-  assert.equal(h.node("form").hidden, true);
+  assert.equal(h.node("cmt-nickname").hidden, true);
   assert.match(h.node("comment-list").innerHTML, /Public/);
   assert.doesNotMatch(h.node("comment-list").innerHTML, /handleEdit/);
 });
@@ -848,29 +852,43 @@ test("return hint is scoped to one locale, contains no account, and only expired
   }
 });
 
-test("guest reply remembers the exact parent, and the header and local sign-in never duplicate", async () => {
-  const storage = new Map();
-  const h = returnClient(guest, storage);
-  await h.ready();
-  h.context.startReply(31, h.button(31, "btn-reply"));
-  for (const provider of ["google", "kakao"]) {
-    await h.node("comment-" + provider).onclick();
-    assert.deepEqual(JSON.parse(JSON.stringify(h.logins.at(-1))), {
-      provider,
-      app: "sanggyeonrye-test",
-      lang: "ja",
-    });
+test("guest and member editors validate root and reply whitespace without leaving, in six locales", async () => {
+  for (const lang of ["ko", "en", "ja", "zh", "vi", "id"]) {
+    const html = fs.readFileSync(require.resolve("../_includes/comment_section_" + lang + ".html"), "utf8");
+    assert.doesNotMatch(html, /class="comment-form-container" hidden/);
+    assert.match(html, /id="cmt-content"[^>]*aria-label="[^"]+"/);
+    assert.match(html, /id="cmt-content"[^>]*aria-describedby="[^"]*comment-error/);
+    assert.ok(html.indexOf('id="cmt-content"') < html.indexOf('id="cmt-nickname"'));
+    for (const user of [guest, member]) {
+      const h = returnClient(user, new Map(), lang);
+      await h.ready();
+      const field = h.node("cmt-content");
+      assert.equal(h.node("form").hidden, false);
+      assert.equal(h.node("comment-login-message").hidden, user === member);
+      if (lang === "ko" && user === guest)
+        assert.equal(h.node("comment-login-message").textContent, "등록하려면 로그인해 주세요.");
+      for (const reply of [false, true]) {
+        if (reply) h.context.startReply(31, h.button(31, "btn-reply"));
+        for (const invalid of ["", "  \t\n "]) {
+          field.value = invalid;
+          await h.context.postComment();
+          assert.equal(h.doc.activeElement, field);
+          assert.equal(field["aria-invalid"], "true");
+          const message = h.node("comment-error").textContent;
+          assert.ok(message && message === h.context.t(reply ? "reply_empty" : "content_empty"));
+          if (lang === "ko") assert.equal(message, (reply ? "답글" : "댓글") + " 내용을 입력해 주세요.");
+          h.fill();
+          field.oninput();
+          assert.notEqual(field["aria-invalid"], "true");
+          assert.equal(h.node("comment-error").textContent, "");
+        }
+      }
+      assert.equal(h.logins.length + h.writes.length, 0);
+      h.context.cancelReply();
+      assert.equal(h.doc.activeElement, h.button(31, "btn-reply"));
+      assert.equal(field.value, " Draft ");
+    }
   }
-  h.events.get("moony:before-login")();
-  const back = returnClient(member, storage);
-  await back.ready();
-  assert.equal(back.reads[0].anchor, 31);
-  assert.equal(back.writes.length, 0);
-  const select = h.context.document.querySelector;
-  h.context.document.querySelector = (s) =>
-    s === "moony-studio-header" ? { hasAttribute: (k) => k === "data-moony-auth" } : select(s);
-  h.context.updateLoginUi();
-  assert.equal(h.node("comment-providers").hidden, true);
 });
 
 test("hidden tabs cannot regain member UI from delayed events; restored tabs query the current account", async () => {
@@ -880,14 +898,14 @@ test("hidden tabs cannot regain member UI from delayed events; restored tabs que
   h.context.document.visibilityState = "hidden";
   h.listeners.get("visibilitychange")();
   h.auth.notify(member);
-  assert.equal(h.node("form").hidden, true);
+  assert.equal(h.node("cmt-nickname").hidden, true);
   assert.doesNotMatch(h.node("comment-list").innerHTML, /handleEdit/);
   h.auth.session = async () => guest;
   h.context.document.visibilityState = "visible";
   h.listeners.get("visibilitychange")();
   await tick();
   assert.equal(h.node("cmt-content").value, "");
-  assert.equal(h.node("form").hidden, true);
+  assert.equal(h.node("cmt-nickname").hidden, true);
   assert.equal(h.writes.length, 0);
 });
 
@@ -902,7 +920,7 @@ test("no subscription, invalid session or unavailable auth cannot enable writing
     await tick();
     h.fill();
     await h.context.postComment();
-    assert.equal(h.node("form").hidden, true);
+    assert.equal(h.node("cmt-nickname").hidden, true);
     assert.equal(h.writes.length, 0);
   }
 });
@@ -919,19 +937,36 @@ if (process.env.SGT_SYNTHETIC_CONTAINER) {
     await first.context.fetchComments(2);
     first.context.window.scrollY = 1290;
     first.context.startReply(1, first.button(1, "btn-reply"));
-    first.events.get("moony:before-login")();
+    first.fill();
+    first.auth.login = async (details) => first.events.get("moony:before-login")({
+      detail: { ...details, returnId, expires: Date.now() + 590000 },
+      preventDefault() { assert.fail("draft was not stored"); },
+    });
+    await first.context.postComment();
+    first.events.get("pagehide")();
+    assert.deepEqual(read(), before);
+    const abort = returnClient(guest, new Map(storage));
+    abort.auth.comment = async (_, op, args) => run("anon", op, args);
+    confirmDraft(abort, cancelled);
+    await abort.ready();
+    assert.equal(abort.node("cmt-content").value, " Draft ");
+    assert.deepEqual(read(), before);
     const back = returnClient(member, storage);
+    confirmDraft(back, completed);
     back.auth.comment = async (_, op, args) => run(1, op, args);
     await back.ready();
     assert.equal(back.checks, 1);
     assert.equal(vm.runInContext("currentCommentPage", back.context), 2);
     assert.equal(back.doc.activeElement, back.node("cmt-content"));
     assert.deepEqual(read(), before);
-    back.fill();
-    await back.context.postComment();
+    assert.equal(back.node("cmt-content").value, " Draft ");
+    await Promise.all([back.context.postComment(), back.context.postComment()]);
     const added = read().replies.filter((r) => !before.replies.some((old) => old.id === r.id));
     assert.equal(added.length, 1);
     assert.equal(added[0].parent_id, 1);
+    assert.equal(added[0].content, "Draft");
+    assert.equal(added[0].nickname, member.nickname);
+    assert.equal(run(1, "list", { page: 2 }).replies.find(r => r.id === added[0].id).mine, true);
     run(1, "delete", { id: added[0].id });
     assert.deepEqual(read(), before);
   });
@@ -1100,7 +1135,7 @@ async function throughHeader({ lang = "ja", reply = true, abandon = false, promp
   if (prompt) h.doc.querySelectorAll = (selector) => selector === ".comment-item" ? [h.row(31)] : [];
   if (reply) {
     h.context.startReply(31, h.button(31, "btn-reply"));
-    assert.equal(h.doc.activeElement, h.node("comment-login-message"));
+    assert.equal(h.doc.activeElement, h.node("cmt-content"));
   }
   if (abandon) h.select(h.node("unrelated"));
   // Home and the shared header's nested dialog precede the provider request.
@@ -1353,7 +1388,7 @@ test("cancelled or refused login returns to the clicked row before its reply but
     assert.equal(h.row(31).tabIndex, -1);
     assert.ok(h.button(31, "btn-reply"));
     assert.equal(h.checks, 0);
-    assert.equal(h.node("form").hidden, true);
+    assert.equal(h.node("cmt-nickname").hidden, true);
     assert.equal(h.writes.length, 0);
     await h.auth.notify(member);
     assert.notEqual(h.node("reply-indicator").style.display, "flex");
@@ -1392,7 +1427,7 @@ test("prior login in another tab, cancelled, unknown or unsupported confirmation
     assert.equal(h.checks, cause === "missing" ? 0 : 1);
     await h.auth.notify(guest);
     assert.equal(vm.runInContext("replyingToId", h.context), null);
-    assert.equal(h.node("form").hidden, true);
+    assert.equal(h.node("cmt-nickname").hidden, true);
     assert.equal(h.writes.length, 0, cause);
   }
 });
@@ -1650,4 +1685,251 @@ test("a late public list keeps the user's new comment or input focus", async () 
   await login;
   assert.equal(h.doc.activeElement, h.node("cmt-content"));
   assert.equal(h.node("cmt-content").value, " Draft ");
+});
+
+const draftKey = "sgt.comment.draft.v1";
+const returnId = "4bd04cea-0cd7-41a5-986c-0284909de68b";
+const completed = { loginCompleted: true, loginCancelled: false };
+const cancelled = { loginCompleted: false, loginCancelled: true };
+
+async function composeGuest({ lang = "ko", reply = true, reject = false, full = false } = {}) {
+  const storage = new Map();
+  const h = returnClient(guest, storage, lang);
+  await h.ready();
+  const field = h.node("cmt-content");
+  h.context.window.snapshotSgtResult = () => ({ scores: [63, 37], first: "freepass", male: false });
+  h.context.window.scrollY = 1350;
+  h.fill();
+  if (reply) {
+    h.context.startReply(31, h.button(31, "btn-reply"));
+    assert.equal(field.value, "");
+  }
+  field.value = "  Keep\nthis text  ";
+  field.setSelectionRange(2, 6, "backward");
+  let prevented = false;
+  const store = h.context.window.sessionStorage;
+  const set = store.setItem;
+  if (full) store.setItem = (k, v) => {
+    if (k === draftKey) throw Error("Quota");
+    set(k, v);
+  };
+  h.auth.login = async (data) => {
+    h.logins.push(JSON.parse(JSON.stringify(data)));
+    h.events.get("moony:before-login")({
+      detail: { ...data, returnId, expires: Date.now() + 590000 },
+      preventDefault() { prevented = true; },
+    });
+    if (prevented || reject) throw Error("Unavailable");
+  };
+  await Promise.all([h.context.postComment(), h.context.postComment()]);
+  assert.deepEqual(h.logins, [{ app: "sanggyeonrye-test", lang, intent: "comment" }]);
+  assert.equal(prevented, full);
+  assert.equal(h.writes.length, 0);
+  if (!full && !reject) {
+    assert.equal(storage.size, 2);
+    assert.doesNotMatch(storage.get("sgt.login.return.v1"), /Keep|Draft|Fixture|20000000/);
+    assert.doesNotMatch(storage.get(draftKey), /Fixture|20000000|scores/);
+    h.events.get("pagehide")();
+    assert.equal(field.value, "");
+  }
+  return { h, storage };
+}
+
+function confirmDraft(h, outcome) {
+  h.auth.consumeLoginReturn = async (options) => {
+    h.checks++;
+    assert.deepEqual(JSON.parse(JSON.stringify(options)), { returnId });
+    return outcome;
+  };
+}
+
+test("guest root and reply drafts return once with locale, score, caret and original parent; only Submit writes", async () => {
+  for (const [index, lang] of ["ko", "ja", "en", "zh", "id", "vi"].entries()) {
+    const reply = index % 2 === 0;
+    for (const outcome of [completed, cancelled]) {
+      const { storage } = await composeGuest({ lang, reply });
+      const session = outcome === completed ? member : guest;
+      const h = returnClient(session, storage, lang);
+      let restored;
+      h.context.window.restoreSgtResult = (result) => { restored = result; };
+      confirmDraft(h, outcome);
+      await h.ready();
+      assert.equal(h.checks, 1);
+      assert.equal(storage.size, 0);
+      assert.equal(restored.scores.join(), "63,37");
+      const field = h.node("cmt-content");
+      assert.equal(h.doc.activeElement, field);
+      assert.equal(field.value, "  Keep\nthis text  ");
+      assert.deepEqual([field.selectionStart, field.selectionEnd, field.selectionDirection], [2, 6, "backward"]);
+      assert.equal(field.getBoundingClientRect().top, 170);
+      assert.equal(vm.runInContext("replyingToId", h.context), reply ? 31 : null);
+      const status = h.node("comment-status");
+      assert.equal(status.hidden, outcome === completed);
+      assert.equal(status.textContent, outcome === cancelled ? h.context.t("draft_cancelled") : "");
+      if (lang === "ko" && outcome === cancelled)
+        assert.equal(status.textContent, "로그인을 취소했어요. 초안은 그대로예요.");
+      assert.equal(h.writes.length, 0);
+      if (session === member) {
+        await Promise.all([h.context.postComment(), h.context.postComment()]);
+        assert.deepEqual(h.writes, [["create", { content: "Keep\nthis text", nickname: member.nickname, parent_id: reply ? 31 : null }]]);
+        assert.equal(field.value, reply ? " Draft " : "");
+      }
+      const reload = returnClient(session, storage, lang);
+      await reload.ready();
+      assert.equal(reload.checks + reload.writes.length, 0);
+      assert.equal(reload.node("cmt-content").value, "");
+    }
+  }
+});
+
+test("draft storage and login failures leave the editor intact and do not start a retry", async () => {
+  for (const full of [true, false]) {
+    const { h, storage } = await composeGuest({ full, reject: true });
+    assert.equal(h.node("cmt-content").value, "  Keep\nthis text  ");
+    assert.equal(storage.size, 0);
+    assert.equal(h.node("comment-status").textContent, h.context.t("offline"));
+  }
+});
+
+test("bfcache consumes only a confirmed guest cancellation and keeps the draft on same-tab focus", async () => {
+  const { h, storage } = await composeGuest();
+  confirmDraft(h, cancelled);
+  h.events.get("pageshow")({ persisted: true });
+  await tick();
+  h.events.get("focus")();
+  await tick();
+  assert.equal(h.checks, 1);
+  assert.equal(storage.size, 0);
+  assert.equal(h.node("cmt-content").value, "  Keep\nthis text  ");
+  assert.equal(h.writes.length, 0);
+  await h.auth.notify(member);
+  assert.equal(h.node("cmt-content").value, "");
+});
+
+test("unverified, wrong route, old, cloned or changed account returns never reveal a draft", async () => {
+  const { storage } = await composeGuest();
+  for (const reason of ["missing", "malformed", "negative", "wrongUser", "wrongGuest", "unnamed", "path", "lang", "expired", "other", "relogin"]) {
+    const copy = new Map(storage);
+    const session = reason === "unnamed" ? { ...member, nickname: "" } : reason === "wrongGuest" ? guest : member;
+    const h = returnClient(session, copy, reason === "lang" ? "ja" : "ko");
+    if (reason === "path") h.context.window.location.pathname = "/kpopface/";
+    if (reason === "expired") copy.set(draftKey, JSON.stringify({ ...JSON.parse(copy.get(draftKey)), expires: Date.now() - 1 }));
+    const pending = Promise.withResolvers();
+    confirmDraft(h, pending.promise);
+    if (reason === "missing") delete h.auth.consumeLoginReturn;
+    await h.ready();
+    if (reason === "other") await h.auth.notify(other);
+    if (reason === "relogin") { await h.auth.notify(guest); await h.auth.notify(member); }
+    pending.resolve(reason === "wrongUser" ? cancelled : reason === "negative" ? { loginCompleted: false, loginCancelled: false } :
+      reason === "malformed" ? { loginCompleted: "true" } : completed);
+    await tick();
+    assert.equal(h.node("cmt-content").value, "", reason);
+    assert.equal(vm.runInContext("replyingToId", h.context), null, reason);
+    assert.equal(h.writes.length + copy.size, 0);
+  }
+});
+
+test("a removed parent cannot silently turn the restored reply into a root comment", async () => {
+  const { storage } = await composeGuest();
+  const h = returnClient(member, storage, "ko");
+  const send = h.auth.comment;
+  h.auth.comment = (...args) => args[1] === "list" ? { ...page, comments: [] } : send(...args);
+  confirmDraft(h, completed);
+  await h.ready();
+  assert.equal(h.node("cmt-content").value, "  Keep\nthis text  ");
+  assert.equal(h.node("comment-status").hidden, false);
+  assert.equal(h.node("comment-status").textContent, h.context.t("parent_missing"));
+  await h.context.postComment();
+  assert.equal(h.writes.length, 0);
+  assert.equal(h.node("comment-status").textContent, h.context.t("parent_missing"));
+});
+
+test("an interrupted list and repeated focus reuse one approval without overriding a newer draft", async () => {
+  for (const mode of ["root", "retry", "typed", "unfocused"]) {
+    const { storage } = await composeGuest({ reply: mode !== "root" });
+    const h = returnClient(member, storage, "ko");
+    const approval = Promise.withResolvers();
+    confirmDraft(h, approval.promise);
+    const list = h.auth.comment;
+    h.auth.comment = async () => { throw Error("Offline"); };
+    await h.ready();
+    assert.equal(h.node("comment-read-error").hidden, false);
+    h.auth.comment = list;
+    if (mode === "typed") {
+      h.node("cmt-content").value = "New";
+      h.node("cmt-content").oninput();
+    }
+    if (mode === "unfocused") h.doc.hasFocus = () => false;
+    if (mode !== "root") await h.node("comment-read-retry").onclick();
+    approval.resolve(completed);
+    await tick();
+    if (mode === "unfocused") {
+      assert.equal(h.node("cmt-content").value, "");
+      h.doc.hasFocus = () => true;
+      h.events.get("focus")();
+      await tick();
+    }
+    assert.equal(h.node("cmt-content").value, mode === "typed" ? "New" : "  Keep\nthis text  ");
+    assert.equal(h.checks, 1);
+    assert.equal(h.writes.length, 0);
+  }
+});
+
+test("the profile setup action retains input and never writes before a second explicit submit", async () => {
+  const h = returnClient({ ...member, nickname: null }, new Map());
+  let setup = 0;
+  const query = h.doc.querySelector;
+  h.doc.querySelector = selector => selector === "moony-studio-header" ? {
+    shadowRoot: { querySelector: () => ({ shadowRoot: { getElementById: () => ({ click() { setup++; } }) } }) },
+  } : query(selector);
+  await h.ready();
+  h.fill();
+  await h.context.postComment();
+  assert.equal(setup, 1);
+  h.auth.session = async () => member;
+  await h.auth.notify(member);
+  assert.equal(h.node("cmt-content").value, " Draft ");
+  assert.equal(h.logins.length + h.writes.length, 0);
+  await h.context.postComment();
+  assert.equal(h.writes.length, 1);
+});
+
+test("a second approval cannot see a returned reply or the parked root draft", async () => {
+  const { storage } = await composeGuest();
+  const h = returnClient(member, storage, "ko");
+  confirmDraft(h, completed);
+  await h.ready();
+  assert.equal(h.node("cmt-content").value, "  Keep\nthis text  ");
+  await h.auth.notify(guest);
+  await h.auth.notify(member);
+  h.context.cancelReply();
+  assert.equal(h.node("cmt-content").value, "");
+  assert.equal(h.node("comment-status").textContent, "");
+  assert.equal(h.checks, 1);
+  assert.equal(h.writes.length, 0);
+});
+
+test("window focus during a pending submission cannot unlock a second create", async () => {
+  const h = returnClient(member, new Map());
+  await h.ready();
+  h.fill();
+  const list = h.auth.comment;
+  const pending = Promise.withResolvers();
+  let requests = 0;
+  h.auth.comment = (...args) => {
+    if (args[1] === "list") return list(...args);
+    requests++;
+    return pending.promise;
+  };
+  const started = h.context.postComment();
+  await tick();
+  h.events.get("focus")();
+  await tick();
+  const duplicate = h.context.postComment();
+  await tick();
+  assert.equal(requests, 1);
+  pending.resolve({ id: 32 });
+  await Promise.all([started, duplicate]);
+  assert.equal(h.node("comment-submit").disabled, false);
+  assert.equal(h.node("cmt-content").value, "");
 });

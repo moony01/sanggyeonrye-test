@@ -5,23 +5,30 @@ let replyTrigger = null;
 // 다국어 메시지 사전
 const MESSAGES = {
   ko: {
-    login: "댓글과 답글을 쓰려면 로그인하세요. 모든 글은 로그인 없이 읽을 수 있습니다.",
+    login: "등록하려면 로그인해 주세요.",
+    content_empty: "댓글 내용을 입력해 주세요.",
+    reply_empty: "답글 내용을 입력해 주세요.",
+    reply_label: "답글 본문",
+    reply_placeholder: "답글을 입력해 주세요. (최대 500자)",
+    cancel_reply: "답글 취소",
+    draft_cancelled: "로그인을 취소했어요. 초안은 그대로예요.",
+    post_success: "댓글을 등록했어요.",
+    reply_success: "답글을 등록했어요.",
+    parent_missing: "원래 댓글을 찾을 수 없어요. 답글 대상을 다시 선택해 주세요.",
     delete_confirm: "이 댓글을 삭제할까요?",
     expired: "결과 보관 시간이 지났습니다. 이 페이지에서 무료로 다시 테스트하세요.",
     offline: "지금은 로그인을 확인할 수 없습니다.",
     comment_empty: "내용을 입력해주세요.",
     nickname_empty: "내 정보에서 닉네임을 설정한 뒤 댓글과 답글을 작성할 수 있습니다.",
-    content_empty: "댓글 내용을 입력해주세요.",
     comment_too_long: "댓글은 500자 이내로 작성해주세요.",
     edit_prompt: "수정할 내용을 입력해주세요:",
     delete_success: "댓글이 삭제되었습니다.",
     deleted_comment: "삭제된 댓글입니다.",
     update_success: "댓글이 수정되었습니다.",
-    post_success: "댓글이 등록되었습니다!",
+    post_unconfirmed: "등록 여부를 확인할 수 없어요. 댓글 목록을 확인한 뒤 다시 시도해 주세요.",
     fail: "오류가 발생했습니다.",
     reply: "답글",
     reply_to: "{nickname}님에게 답글",
-    cancel_reply: "취소",
     more_options: "댓글 옵션 더보기",
     edit: "수정",
     delete: "삭제",
@@ -32,23 +39,30 @@ const MESSAGES = {
     retry_read: "다시 시도",
   },
   en: {
-    login: "Sign in to comment or reply. Everyone can read the discussion.",
+    login: "Sign in to post.",
+    content_empty: "Enter a comment.",
+    reply_empty: "Enter a reply.",
+    reply_label: "Reply text",
+    reply_placeholder: "Write your reply. (Max 500 chars)",
+    cancel_reply: "Cancel reply",
+    draft_cancelled: "Sign-in canceled. Your draft is still here.",
+    post_success: "Comment posted.",
+    reply_success: "Reply posted.",
+    parent_missing: "The original comment is unavailable. Select a comment to reply to.",
     delete_confirm: "Delete this comment?",
     expired: "Your result has expired. Take the test again for free on this page.",
     offline: "Sign-in is currently unavailable.",
     comment_empty: "Please enter content.",
     nickname_empty: "Set a nickname in My Profile to post comments and replies.",
-    content_empty: "Please enter comment content.",
     comment_too_long: "Comment must be within 500 characters.",
     edit_prompt: "Enter new content:",
     delete_success: "Comment deleted.",
     deleted_comment: "This comment was deleted.",
     update_success: "Comment updated.",
-    post_success: "Comment posted!",
+    post_unconfirmed: "We couldn’t confirm your post. Check the comments before trying again.",
     fail: "An error occurred.",
     reply: "Reply",
     reply_to: "Reply to {nickname}",
-    cancel_reply: "Cancel",
     more_options: "More comment options",
     edit: "Edit",
     delete: "Delete",
@@ -59,23 +73,30 @@ const MESSAGES = {
     retry_read: "Retry",
   },
   ja: {
-    login: "コメントや返信にはログインが必要です。閲覧はどなたでもできます。",
+    login: "投稿するにはログインしてください。",
+    content_empty: "コメントを入力してください。",
+    reply_empty: "返信を入力してください。",
+    reply_label: "返信本文",
+    reply_placeholder: "返信を入力してください。（最大500文字）",
+    cancel_reply: "返信をやめる",
+    draft_cancelled: "ログインを取り消しました。下書きは残っています。",
+    post_success: "コメントを登録しました。",
+    reply_success: "返信を登録しました。",
+    parent_missing: "元のコメントが見つかりません。返信先を選び直してください。",
     delete_confirm: "このコメントを削除しますか？",
     expired: "結果の保存期限が切れました。このページで無料でもう一度お試しください。",
     offline: "現在ログインを確認できません。",
     comment_empty: "内容を入力してください。",
     nickname_empty: "コメントや返信を投稿するには、マイページでニックネームを設定してください。",
-    content_empty: "コメント内容を入力してください。",
     comment_too_long: "コメントは500文字以内で入力してください。",
     edit_prompt: "修正する内容を入力してください：",
     delete_success: "コメントが削除されました。",
     deleted_comment: "削除されたコメントです。",
     update_success: "コメントが修正されました。",
-    post_success: "コメントが登録されました！",
+    post_unconfirmed: "投稿を確認できませんでした。コメント一覧を確認してからもう一度お試しください。",
     fail: "エラーが発生しました。",
     reply: "返信",
     reply_to: "{nickname}さんへの返信",
-    cancel_reply: "キャンセル",
     more_options: "コメントのその他の操作",
     edit: "編集",
     delete: "削除",
@@ -86,23 +107,30 @@ const MESSAGES = {
     retry_read: "再試行",
   },
   zh: {
-    login: "登录后即可评论或回复。所有人都可以阅读。",
+    login: "请登录后再提交。",
+    content_empty: "请输入评论内容。",
+    reply_empty: "请输入回复内容。",
+    reply_label: "回复正文",
+    reply_placeholder: "请输入回复内容。（最多500字）",
+    cancel_reply: "取消回复",
+    draft_cancelled: "已取消登录，草稿仍然保留。",
+    post_success: "评论已发布。",
+    reply_success: "回复已发布。",
+    parent_missing: "找不到原评论，请重新选择回复对象。",
     delete_confirm: "确定删除这条评论吗？",
     expired: "结果已过期。请在本页免费重新测试。",
     offline: "暂时无法确认登录状态。",
     comment_empty: "请输入内容。",
     nickname_empty: "请先在个人资料中设置昵称，再发表评论或回复。",
-    content_empty: "请输入评论内容。",
     comment_too_long: "评论请控制在500字以内。",
     edit_prompt: "请输入修改内容：",
     delete_success: "评论已删除。",
     deleted_comment: "此评论已删除。",
     update_success: "评论已修改。",
-    post_success: "评论已发布！",
+    post_unconfirmed: "无法确认是否已发布。请先查看评论列表，再重试。",
     fail: "发生错误。",
     reply: "回复",
     reply_to: "回复 {nickname}",
-    cancel_reply: "取消",
     more_options: "更多评论选项",
     edit: "编辑",
     delete: "删除",
@@ -113,23 +141,30 @@ const MESSAGES = {
     retry_read: "重试",
   },
   id: {
-    login: "Masuk untuk berkomentar atau membalas. Semua orang dapat membaca.",
+    login: "Masuk untuk mengirim.",
+    content_empty: "Masukkan komentar.",
+    reply_empty: "Masukkan balasan.",
+    reply_label: "Isi balasan",
+    reply_placeholder: "Tulis balasan Anda. (Maks 500 karakter)",
+    cancel_reply: "Batalkan balasan",
+    draft_cancelled: "Proses masuk dibatalkan. Draf Anda tetap tersimpan.",
+    post_success: "Komentar terkirim.",
+    reply_success: "Balasan terkirim.",
+    parent_missing: "Komentar asli tidak ditemukan. Pilih kembali komentar yang ingin dibalas.",
     delete_confirm: "Hapus komentar ini?",
     expired: "Hasil Anda telah kedaluwarsa. Ulangi tes gratis di halaman ini.",
     offline: "Status masuk belum dapat diverifikasi.",
     comment_empty: "Masukkan konten.",
     nickname_empty: "Atur nama panggilan di Profil Saya untuk berkomentar atau membalas.",
-    content_empty: "Masukkan komentar.",
     comment_too_long: "Maks 500 karakter.",
     edit_prompt: "Konten baru:",
     delete_success: "Dihapus.",
     deleted_comment: "Komentar ini telah dihapus.",
     update_success: "Diperbarui.",
-    post_success: "Terposting!",
+    post_unconfirmed: "Kiriman belum dapat dikonfirmasi. Periksa daftar komentar sebelum mencoba lagi.",
     fail: "Kesalahan.",
     reply: "Balas",
     reply_to: "Balas ke {nickname}",
-    cancel_reply: "Batal",
     more_options: "Opsi komentar lainnya",
     edit: "Edit",
     delete: "Hapus",
@@ -140,23 +175,30 @@ const MESSAGES = {
     retry_read: "Coba lagi",
   },
   vi: {
-    login: "Đăng nhập để bình luận hoặc trả lời. Mọi người đều có thể đọc.",
+    login: "Vui lòng đăng nhập để gửi.",
+    content_empty: "Nhập nội dung bình luận.",
+    reply_empty: "Nhập nội dung trả lời.",
+    reply_label: "Nội dung trả lời",
+    reply_placeholder: "Nhập câu trả lời. (Tối đa 500 ký tự)",
+    cancel_reply: "Hủy trả lời",
+    draft_cancelled: "Đã hủy đăng nhập. Bản nháp vẫn còn nguyên.",
+    post_success: "Đã đăng bình luận.",
+    reply_success: "Đã đăng câu trả lời.",
+    parent_missing: "Không tìm thấy bình luận gốc. Vui lòng chọn lại bình luận để trả lời.",
     delete_confirm: "Xóa bình luận này?",
     expired: "Kết quả đã hết hạn. Hãy làm lại bài kiểm tra miễn phí trên trang này.",
     offline: "Hiện không thể xác minh đăng nhập.",
     comment_empty: "Nhập nội dung.",
     nickname_empty: "Hãy đặt biệt danh trong Hồ sơ của tôi để bình luận hoặc trả lời.",
-    content_empty: "Nhập bình luận.",
     comment_too_long: "Tối đa 500 ký tự.",
     edit_prompt: "Nội dung mới:",
     delete_success: "Đã xóa.",
     deleted_comment: "Bình luận này đã bị xóa.",
     update_success: "Đã cập nhật.",
-    post_success: "Đã đăng!",
+    post_unconfirmed: "Không thể xác nhận bài đăng. Hãy kiểm tra danh sách bình luận trước khi thử lại.",
     fail: "Lỗi.",
     reply: "Trả lời",
     reply_to: "Trả lời {nickname}",
-    cancel_reply: "Hủy",
     more_options: "Thêm tùy chọn bình luận",
     edit: "Chỉnh sửa",
     delete: "Xóa",
@@ -182,15 +224,22 @@ function t(key, params = {}) {
 const APP = "sanggyeonrye-test";
 const ITEMS_PER_PAGE = 10;
 const RETURN_KEY = "sgt.login.return.v1";
+const DRAFT_KEY = "sgt.comment.draft.v1";
 const RETURN_TTL = 10 * 60 * 1000;
 let currentCommentPage = 1;
 let memberId = null;
 let memberNickname = "";
 let nicknameVersion = 0;
 let draftOwner = null;
+let rootDraft = null;
+let pendingDraft = null;
+let loginPending = false;
+let draftSaved = false;
+let sessionReady = false;
+let commentPlaceholder;
 let sessionVersion = 0;
 let commentRequest = 0;
-let writing = false;
+let activeWrite = null;
 let commentIntent = null;
 let returnHint = null;
 let replyLayout = null;
@@ -218,36 +267,164 @@ function positionHint(row) {
   };
 }
 
-function saveReturn(event) {
+function captureEditor() {
+  const field = document.getElementById("cmt-content");
+  return {
+    text: field.value,
+    start: field.selectionStart ?? field.value.length,
+    end: field.selectionEnd ?? field.value.length,
+    direction: field.selectionDirection || "none",
+    scroll: field.scrollTop || 0,
+  };
+}
+
+function fillEditor(draft) {
+  const field = document.getElementById("cmt-content");
+  field.value = draft?.text ?? "";
+  if (draft) {
+    field.setSelectionRange(draft.start, draft.end, draft.direction);
+    field.scrollTop = draft.scroll;
+  }
+  setFieldError();
+}
+
+function validEditor(draft) {
+  return typeof draft?.text === "string" && draft.text.length <= 500 &&
+    Number.isInteger(draft.start) && Number.isInteger(draft.end) &&
+    draft.start >= 0 && draft.start <= draft.end && draft.end <= draft.text.length &&
+    ["none", "forward", "backward"].includes(draft.direction) && Number.isFinite(draft.scroll);
+}
+
+function validDraft(draft) {
   const lang = document.documentElement.lang;
-  if (event?.detail && (event.detail.app !== APP || event.detail.lang !== lang)) return;
-  const intent = commentIntent;
-  commentIntent = null;
+  const path = "/" + APP + "/" + (lang === "ko" ? "" : lang + "/");
+  const now = Date.now();
+  return draft?.app === APP && draft.lang === lang && Object.hasOwn(MESSAGES, lang) &&
+    [path, path + "index.html"].includes(window.location.pathname) &&
+    typeof draft.returnId === "string" && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(draft.returnId) &&
+    Number.isSafeInteger(draft.expires) && now < draft.expires && draft.expires <= now + RETURN_TTL &&
+    Number.isFinite(draft.top) && validEditor(draft.editor) && !!draft.editor.text.trim() &&
+    (draft.parent === null ? draft.root === null :
+      Number.isInteger(draft.parent) && draft.parent > 0 && draft.parent <= 2147483647 && validEditor(draft.root));
+}
+
+function discardStoredDraft() {
   try {
-    window.sessionStorage.removeItem(RETURN_KEY);
-    window.sessionStorage.setItem(
-      RETURN_KEY,
-      JSON.stringify({
-        ...(intent && Date.now() - intent.saved < RETURN_TTL ? intent : positionHint()),
-        app: APP,
-        lang,
-        saved: Date.now(),
-        result: window.snapshotSgtResult?.(),
-      }),
-    );
+    window.sessionStorage.removeItem(DRAFT_KEY);
   } catch {
-    // Private browsing may disable storage. Do not put return data into a URL.
+    // Failed storage access must never become an alternate way to restore a draft.
   }
 }
 
+// The existing result/reading hint stays public and never contains editor text.
+// Only an explicit, synchronous comment login can carry a separate private draft.
+function saveReturn(event) {
+  const lang = document.documentElement.lang;
+  const detail = event?.detail;
+  const compose = detail?.intent === "comment";
+  if (detail && (detail.app !== APP || detail.lang !== lang || compose !== loginPending)) {
+    if (compose || loginPending) event.preventDefault();
+    return;
+  }
+  const intent = commentIntent;
+  commentIntent = null;
+  try {
+    window.sessionStorage.removeItem(DRAFT_KEY);
+    window.sessionStorage.removeItem(RETURN_KEY);
+    const reading = compose ? { page: currentCommentPage, anchor: replyingToId, y: window.scrollY }
+      : intent && Date.now() - intent.saved < RETURN_TTL ? intent : positionHint();
+    window.sessionStorage.setItem(RETURN_KEY, JSON.stringify({
+      ...reading, app: APP, lang, saved: Date.now(), result: window.snapshotSgtResult?.(),
+    }));
+    if (compose) {
+      const draft = {
+        app: APP, lang, returnId: detail.returnId, expires: detail.expires,
+        parent: replyingToId, editor: captureEditor(), root: rootDraft,
+        top: document.getElementById("cmt-content").getBoundingClientRect().top,
+      };
+      if (memberId || !validDraft(draft)) throw Error("Invalid comment return");
+      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      draftSaved = true;
+    }
+  } catch {
+    if (compose) event.preventDefault();
+  }
+}
+
+function takeDraft() {
+  try {
+    const raw = window.sessionStorage.getItem(DRAFT_KEY);
+    window.sessionStorage.removeItem(DRAFT_KEY);
+    const draft = raw && JSON.parse(raw);
+    if (validDraft(draft)) return { draft };
+  } catch {
+    // Missing, unreadable and obsolete data grants no access to the editor.
+  }
+  return null;
+}
+
+async function confirmDraftReturn(returnId) {
+  try {
+    return await window.MoonyAuth.consumeLoginReturn({ returnId });
+  } catch {
+    return null;
+  }
+}
+
+// A cached session, a delayed list and repeated focus events can arrive in any
+// order. Never reuse a confirmation after a guest/member or approval change.
+function observeDraftSession(session) {
+  if (!pendingDraft) return;
+  const id = session?.user === null ? null : session?.user?.id;
+  if (id === undefined || (session.user !== null && (!id || !profileNickname(session))) ||
+      ("viewer" in pendingDraft && pendingDraft.viewer !== id)) {
+    pendingDraft = null;
+    return;
+  }
+  pendingDraft.viewer = id;
+}
+
+async function restoreDraft(pending, request) {
+  const result = await pending.confirmation;
+  if (pending !== pendingDraft || request !== commentRequest || suspended ||
+      document.visibilityState !== "visible" || !document.hasFocus()) return;
+  pendingDraft = null;
+  const { draft, viewer } = pending;
+  const accepted = result?.loginCompleted === true && result.loginCancelled === false &&
+    memberId && memberId === viewer && memberNickname;
+  const cancelled = result?.loginCancelled === true && result.loginCompleted === false &&
+    memberId === null && viewer === null;
+  if ((!accepted && !cancelled) || !validDraft(draft)) return;
+
+  const field = document.getElementById("cmt-content");
+  if (field.value || replyingToId !== null) return;
+  returnHint = null;
+  if (draft.parent !== null) {
+    rootDraft = draft.root;
+    const parent = lastPage?.comments.find((row) => row.id === draft.parent && row.parent_id == null && !row.deleted_at);
+    const trigger = parent && document.getElementById("comment-" + parent.id)?.querySelector(".btn-reply");
+    showReply(draft.parent, trigger);
+  }
+  fillEditor(draft.editor);
+  showStatus(draft.parent && !replyTrigger ? "parent_missing" : cancelled ? "draft_cancelled" : null);
+  if (pending.moved) return;
+  const rect = field.getBoundingClientRect();
+  const height = window.visualViewport?.height ?? window.innerHeight;
+  const top = Math.max(8, Math.min(draft.top, height - (rect.bottom - rect.top) - 8));
+  window.scrollBy({ top: rect.top - top, behavior: "instant" });
+  field.focus({ preventScroll: true });
+}
+
 function consumeReturn() {
+  pendingDraft = takeDraft();
+  returnHint = null;
   try {
     const raw = window.sessionStorage.getItem(RETURN_KEY);
     window.sessionStorage.removeItem(RETURN_KEY);
     if (!raw) return;
     const hint = JSON.parse(raw);
     if (
-      hint?.lang !== document.documentElement.lang ||
+      hint?.app !== APP || hint.lang !== document.documentElement.lang ||
       !Number.isSafeInteger(hint.saved) ||
       hint.saved > Date.now() ||
       !Number.isSafeInteger(hint.page) ||
@@ -268,8 +445,8 @@ function consumeReturn() {
     }
     const { anchor, offset, y, saved, kind } = hint;
     // Only the shared client may confirm the return. Never read a confirmation from storage.
-    if (!kind || (hint.app === APP && kind === "reply" &&
-        Number.isSafeInteger(anchor) && anchor > 0 && anchor <= 2147483647 && Number.isFinite(offset))) {
+    if (!pendingDraft && (!kind || (kind === "reply" &&
+        Number.isSafeInteger(anchor) && anchor > 0 && anchor <= 2147483647 && Number.isFinite(offset)))) {
       returnHint = { anchor, offset, y, saved, kind };
     }
     currentCommentPage = hint.page;
@@ -408,25 +585,31 @@ function scheduleReplyLayout() {
 }
 
 function updateLoginUi() {
-  const header = document.querySelector("moony-studio-header");
-  const shared =
-    header?.hasAttribute("data-moony-auth") ||
-    header?.querySelector("[data-moony-auth]") ||
-    header?.shadowRoot?.querySelector("[data-moony-auth]");
-  const canLogin = typeof window.MoonyAuth?.login === "function";
-  const canCompose = !!memberId && !!memberNickname;
-  document.getElementById("comment-login").hidden = canCompose;
-  document.getElementById("comment-login-message").textContent = canCompose
-    ? "" : t(memberId ? "nickname_empty" : canLogin ? "login" : "offline");
-  document.getElementById("comment-providers").hidden = !!memberId || !!shared || !canLogin;
-  document.getElementById("cmt-nickname").value = memberNickname;
-  document.querySelector(".comment-form-container").hidden = !canCompose;
+  const nickname = document.getElementById("cmt-nickname");
+  const message = document.getElementById("comment-login-message");
+  nickname.value = memberNickname;
+  nickname.hidden = !memberNickname;
+  message.hidden = !!memberNickname;
+  message.textContent = memberNickname ? "" : t(memberId ? "nickname_empty" : "login");
+  // A pending member recheck must not briefly expose the previous member's text.
+  document.querySelector(".comment-form-container").hidden = suspended || (!!draftOwner && !sessionReady);
+  document.getElementById("comment-submit").disabled = activeWrite !== null || loginPending;
 }
 
 function clearDraft() {
-  document.getElementById("cmt-content").value = "";
+  activeWrite = null;
+  rootDraft = null;
   cancelReply(false);
+  fillEditor(null);
+  showStatus();
   draftOwner = null;
+}
+
+function setFieldError(key) {
+  const field = document.getElementById("cmt-content");
+  document.getElementById("comment-error").textContent = key ? t(key) : "";
+  if (key) field.setAttribute("aria-invalid", "true");
+  else field.removeAttribute("aria-invalid");
 }
 
 function userId(session) {
@@ -458,14 +641,14 @@ function lockSession() {
   stopReplyLayout();
   // Capture before hiding controls changes the height of the thread. The server locates
   // the current page by id, even when other members have posted in the meantime.
-  if (!returnHint) {
+  if (!returnHint && !pendingDraft) {
     const visible = positionHint();
     if (visible.anchor) returnHint = visible;
   }
+  sessionReady = false;
   sessionVersion++;
   commentRequest++;
   memberId = null;
-  writing = false;
   updateProfile(null);
   if (lastPage) {
     const publicRow = (row) => ({ ...row, mine: false });
@@ -488,10 +671,17 @@ function observeReturnMember(id) {
 function applySession(session) {
   const id = userId(session);
   observeReturnMember(id);
-  if (id !== draftOwner) commentIntent = null;
-  if (!id || draftOwner !== id) clearDraft();
+  observeDraftSession(session);
+  sessionReady = subscribed && (!!id || session?.user === null);
+  if (id !== draftOwner) {
+    commentIntent = null;
+    clearDraft();
+  }
   memberId = draftOwner = id;
   updateProfile(session);
+  if (pendingDraft && sessionReady) {
+    pendingDraft.confirmation ??= confirmDraftReturn(pendingDraft.draft.returnId);
+  }
   return fetchComments(currentCommentPage);
 }
 
@@ -511,10 +701,15 @@ async function refreshSession() {
 function sessionChanged(session) {
   // subscribe() may synchronously replay a cached value before registration completes.
   observeReturnMember(session?.user?.id);
+  observeDraftSession(session);
   if (!subscribed) return;
   const id = userId(session);
+  if (id && loginPending) {
+    discardStoredDraft();
+    loginPending = draftSaved = false;
+  }
   if (suspended) {
-    if (!id || draftOwner !== id) {
+    if (draftOwner !== id) {
       commentIntent = null;
       clearDraft();
     }
@@ -535,7 +730,8 @@ async function fetchComments(page = 1, pageButton = null) {
     returnHint = null;
     commentIntent = null;
   }
-  if (Number.isSafeInteger(returnHint?.anchor)) args.anchor = returnHint.anchor;
+  if (pendingDraft?.draft.parent) args.anchor = pendingDraft.draft.parent;
+  else if (Number.isSafeInteger(returnHint?.anchor)) args.anchor = returnHint.anchor;
   let result;
   try {
     result = await window.MoonyAuth.comment(APP, "list", args);
@@ -551,7 +747,10 @@ async function fetchComments(page = 1, pageButton = null) {
       throw new Error("Invalid comments");
     }
   } catch {
-    if (request === commentRequest) showCommentReadError(page, "comments_read_error", pageButton);
+    if (request !== commentRequest) return;
+    showCommentReadError(page, "comments_read_error", pageButton);
+    if (pendingDraft?.confirmation && pendingDraft.draft.parent === null)
+      await restoreDraft(pendingDraft, request);
     return;
   }
   if (request !== commentRequest) return;
@@ -567,7 +766,10 @@ async function fetchComments(page = 1, pageButton = null) {
     const currentButton = document.querySelector('#pagination-container [aria-current="page"]');
     (pageButton && currentButton ? currentButton : list).focus({ preventScroll: true });
   }
-  if (returnHint) {
+  if (pendingDraft?.confirmation) {
+    const pending = pendingDraft;
+    requestAnimationFrame(() => restoreDraft(pending, request));
+  } else if (returnHint) {
     const hint = returnHint;
     requestAnimationFrame(() => restorePosition(hint, request));
   }
@@ -704,16 +906,17 @@ function renderPagination(totalCount, page) {
 
 function cancelCommentReturn(event) {
   stopReplyLayout();
+  if (pendingDraft) pendingDraft.moved = true;
   // Replacing a row can internally restore its focus while we preserve the reading position.
   if (event?.type !== "focusin" || returnHint?.kind || !event.target.closest?.(".comment-item"))
     returnHint = null;
 }
 
-// Moving from the prompt to the shared header is part of the same login flow.
+// Preserve the existing empty reply intent when going directly to the shared header.
 function onCommentNavigation(event) {
   cancelCommentReturn(event);
-  if (commentIntent && event.target.id !== "comment-login-message" &&
-      !event.target.closest?.("#comment-providers, moony-studio-header")) commentIntent = null;
+  if (commentIntent && event.target.id !== "cmt-content" &&
+      !event.target.closest?.("moony-studio-header")) commentIntent = null;
 }
 
 document.addEventListener("pointerdown", onCommentNavigation, true);
@@ -817,8 +1020,9 @@ function renderSingleComment(comment, isReply = false) {
 
   const replyBtn = !isReply
     ? `
-        <button class="btn-reply" onclick="startReply(${comment.id}, this)">
-            <i class="fa-solid fa-reply"></i> ${t("reply")}
+        <button type="button" class="btn-reply" onclick="startReply(${comment.id}, this)"
+                aria-label="${escapeHtml(t("reply_to", { nickname: comment.nickname }))}">
+            <i class="fa-solid fa-reply" aria-hidden="true"></i> ${t("reply")}
         </button>`
     : "";
 
@@ -872,20 +1076,16 @@ function renderReplies(replies) {
  */
 function startReply(parentId, trigger) {
   cancelCommentReturn();
-  if (memberId && !memberNickname) {
-    document.getElementById("comment-login-message").focus();
-    return;
-  }
+  pendingDraft = null;
   if (!memberId) {
     commentIntent = {
       ...positionHint(trigger.closest(".comment-item")),
-      anchor: parentId,
-      kind: "reply",
-      saved: Date.now(),
+      anchor: parentId, kind: "reply", saved: Date.now(),
     };
-    document.getElementById("comment-login-message").focus();
-    return;
   }
+  if (replyingToId === null) rootDraft = captureEditor();
+  if (replyingToId !== parentId && (replyTrigger || replyingToId === null)) fillEditor(null);
+  showStatus();
   showReply(parentId, trigger);
   document.getElementById("cmt-content").focus();
 }
@@ -893,39 +1093,42 @@ function startReply(parentId, trigger) {
 function showReply(parentId, trigger) {
   replyingToId = parentId;
   replyTrigger = trigger;
-  const nickname = trigger.closest(".comment-item").querySelector(".cmt-user").textContent;
-
-  // 답글 표시 UI 업데이트
-  const replyIndicator = document.getElementById("reply-indicator");
-  if (replyIndicator) {
-    replyIndicator.innerHTML = `
-            <span>${escapeHtml(t("reply_to", { nickname }))}</span>
-            <button onclick="cancelReply()" class="btn-cancel-reply">
-                <i class="fa-solid fa-xmark"></i> ${t("cancel_reply")}
-            </button>`;
-    replyIndicator.style.display = "flex";
-  }
+  const field = document.getElementById("cmt-content");
+  field.placeholder = t("reply_placeholder");
+  field.setAttribute("aria-label", t("reply_label"));
+  field.setAttribute("aria-describedby", "reply-indicator comment-error comment-status");
+  const nickname = trigger?.closest(".comment-item").querySelector(".cmt-user").textContent;
+  const indicator = document.getElementById("reply-indicator");
+  indicator.innerHTML = `
+    <span>${escapeHtml(trigger ? t("reply_to", { nickname }) : t("reply"))}</span>
+    <button type="button" onclick="cancelReply()" class="btn-cancel-reply">
+      ${t("cancel_reply")}
+    </button>`;
+  indicator.style.display = "flex";
 }
 
-/**
- * 답글 취소
- */
 function cancelReply(restoreFocus = true) {
   stopReplyLayout();
   const parentId = replyingToId;
   const trigger = replyTrigger;
   replyingToId = null;
   replyTrigger = null;
-
-  const replyIndicator = document.getElementById("reply-indicator");
-  if (replyIndicator) {
-    replyIndicator.innerHTML = "";
-    replyIndicator.style.display = "none";
+  commentIntent = null;
+  const field = document.getElementById("cmt-content");
+  field.placeholder = commentPlaceholder;
+  field.setAttribute("aria-label", commentPlaceholder);
+  field.setAttribute("aria-describedby", "comment-error comment-status");
+  const indicator = document.getElementById("reply-indicator");
+  indicator.innerHTML = "";
+  indicator.style.display = "none";
+  if (parentId !== null) {
+    fillEditor(rootDraft);
+    rootDraft = null;
+    showStatus();
   }
-
-  if (restoreFocus && trigger) {
+  if (restoreFocus) {
     const replacement = document.getElementById(`comment-${parentId}`)?.querySelector(".btn-reply");
-    (trigger.isConnected ? trigger : replacement || document.getElementById("cmt-content")).focus();
+    (trigger?.isConnected ? trigger : replacement || field).focus();
   }
 }
 
@@ -940,10 +1143,17 @@ function ownComment(id) {
 }
 
 async function mutate(operation, args, success) {
-  if (!memberId || writing) return;
+  if (!memberId || activeWrite !== null) return;
   const version = sessionVersion;
   const profile = nicknameVersion;
-  writing = true;
+  const submit = document.getElementById("comment-submit");
+  // Disabling a focused button moves focus to the body in Chromium.
+  const focusCreated = operation === "create" && document.activeElement === submit;
+  // Keep the in-flight lock across focus rechecks. A change of approval
+  // clears it with the outgoing editor, even for the same account.
+  const writer = memberId;
+  activeWrite = version;
+  updateLoginUi();
   try {
     const session = await window.MoonyAuth.session();
     if (version !== sessionVersion) return;
@@ -955,27 +1165,39 @@ async function mutate(operation, args, success) {
     // Never replace a newer subscription with an older preflight response.
     if (profile === nicknameVersion) updateProfile(session);
     if (operation === "create") {
-      if (!memberNickname || profileNickname(session) !== memberNickname) return;
+      if (profile !== nicknameVersion || !memberNickname || profileNickname(session) !== memberNickname) return;
       args = { ...args, nickname: memberNickname };
     }
     const result = await window.MoonyAuth.comment(APP, operation, args);
-    if (version !== sessionVersion) return;
+    if (activeWrite !== version || writer !== memberId || !sessionReady) return;
     if (!Number.isSafeInteger(result?.id) || (args.id && args.id !== result.id)) throw new Error();
+    if (operation === "create" && args.parent_id === null && rootDraft?.text.trim() === args.content)
+      rootDraft = { text: "", start: 0, end: 0, direction: "none", scroll: 0 };
     if (operation === "create" && replyingToId === args.parent_id &&
         document.getElementById("cmt-content").value.trim() === args.content) {
-      clearDraft();
-      draftOwner = memberId;
+      if (args.parent_id === null) fillEditor(null);
+      else cancelReply(false);
     }
     if (operation === "delete" && replyingToId === args.id) cancelReply(false);
     showStatus(success);
     await fetchComments(operation === "create" && !args.parent_id ? 1 : currentCommentPage);
+    if (focusCreated && version === sessionVersion) {
+      const row = document.getElementById("comment-" + result.id);
+      if (row && (document.activeElement === document.body || document.activeElement === submit)) {
+        row.tabIndex = -1;
+        row.focus();
+      }
+    }
   } catch {
-    if (version !== sessionVersion) return;
-    showStatus("fail");
+    if (activeWrite !== version || writer !== memberId) return;
+    showStatus(operation === "create" ? "post_unconfirmed" : "fail");
     // Unknown outcome: never resubmit. Re-read the public page without stale permissions.
     await refreshSession();
   } finally {
-    if (version === sessionVersion) writing = false;
+    if (activeWrite === version) {
+      activeWrite = null;
+      updateLoginUi();
+    }
   }
 }
 
@@ -994,15 +1216,52 @@ function handleEdit(id, oldContent) {
   return mutate("update", { id, content }, "update_success");
 }
 
-function postComment() {
-  if (!memberId || !memberNickname) return;
-  const bodyField = document.getElementById("cmt-content");
-  const content = bodyField.value.trim();
-  if (!content || content.length > 500) {
-    showStatus(content ? "comment_too_long" : "content_empty");
-    return bodyField.focus();
+async function loginForComment() {
+  loginPending = true;
+  draftSaved = false;
+  updateLoginUi();
+  try {
+    await window.MoonyAuth.login({ app: APP, lang: document.documentElement.lang, intent: "comment" });
+    if (!draftSaved) throw Error("Missing comment return");
+  } catch {
+    discardStoredDraft();
+    try {
+      window.sessionStorage.removeItem(RETURN_KEY);
+    } catch {
+      // Storage may be disabled. Keep the editor in this document.
+    }
+    loginPending = draftSaved = false;
+    updateLoginUi();
+    showStatus("offline");
+    document.getElementById("cmt-content").focus();
   }
-  return mutate("create", { content, parent_id: replyingToId }, "post_success");
+}
+
+function postComment() {
+  if (activeWrite !== null || suspended || loginPending) return;
+  const field = document.getElementById("cmt-content");
+  const content = field.value.trim();
+  if (!content || field.value.length > 500) {
+    showStatus();
+    setFieldError(content ? "comment_too_long" : replyingToId ? "reply_empty" : "content_empty");
+    return field.focus();
+  }
+  setFieldError();
+  if (!sessionReady) return showStatus("offline");
+  if (replyingToId && !lastPage?.comments.some((row) =>
+    row.id === replyingToId && row.parent_id == null && !row.deleted_at)) {
+    showStatus("parent_missing");
+    return field.focus();
+  }
+  if (!memberId) return loginForComment();
+  if (!memberNickname) {
+    const header = document.querySelector("moony-studio-header");
+    const profile = header?.shadowRoot?.querySelector("moony-account")?.shadowRoot?.getElementById("profile");
+    if (profile) profile.click();
+    else document.getElementById("comment-login-message").focus();
+    return;
+  }
+  return mutate("create", { content, parent_id: replyingToId }, replyingToId ? "reply_success" : "post_success");
 }
 
 function escapeHtml(text) {
@@ -1068,34 +1327,24 @@ window.cancelReply = cancelReply;
 
 function loadInitialData() {
   if (!document.getElementById("comment-list")) return;
+  const field = document.getElementById("cmt-content");
+  commentPlaceholder = field.placeholder;
   consumeReturn();
   window.addEventListener("moony:before-login", saveReturn);
   document.querySelector('.comment-section-wrapper label[for="cmt-content"]')?.addEventListener("click", (event) => {
     event.preventDefault();
-    document.getElementById(memberId && memberNickname ? "cmt-content" : "comment-login-message").focus();
+    field.focus();
   });
-  for (const provider of ["google", "kakao"]) {
-    document.getElementById("comment-" + provider).onclick = async () => {
-      try {
-        await window.MoonyAuth.login({ provider, app: APP, lang: document.documentElement.lang });
-      } catch {
-        showStatus("offline");
-        refreshSession();
-      }
-    };
-  }
-  const header = document.querySelector("moony-studio-header");
-  if (header) {
-    new MutationObserver(updateLoginUi).observe(header, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["data-moony-auth"],
-    });
-  }
+  field.addEventListener("input", () => {
+    pendingDraft = null;
+    commentIntent = null;
+    if (field.value.trim() && field.value.length <= 500) setFieldError();
+  });
   window.addEventListener("pagehide", () => {
     suspended = true;
-    commentIntent = null;
+    pendingDraft = null;
+    if (!draftSaved) discardStoredDraft();
+    loginPending = draftSaved = false;
     cancelCommentReturn();
     lockSession();
     clearDraft();
@@ -1103,9 +1352,7 @@ function loadInitialData() {
   window.addEventListener("pageshow", (event) => {
     if (event.persisted || suspended) {
       suspended = false;
-      try {
-        window.sessionStorage.removeItem(RETURN_KEY);
-      } catch {}
+      consumeReturn();
       refreshSession();
     }
   });

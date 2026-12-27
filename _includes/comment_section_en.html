@@ -61,35 +61,34 @@
       </div>
     </div>
     <!-- Input Form Area -->
-    {% include comment_login.html %}
-    <div class="comment-form-container" hidden>
-      <div class="input-row">
+    <div class="comment-form-container">
+      <div id="reply-indicator" class="reply-indicator" style="display: none;"></div>
+      <textarea
+        id="cmt-content"
+        autocomplete="off"
+        class="cmt-textarea"
+        placeholder="Leave your comment here. (Max 500 chars)"
+        aria-label="Leave your comment here. (Max 500 chars)"
+        aria-describedby="comment-error comment-status"
+        maxlength="500"
+      ></textarea>
+      {% include comment_login.html %}
+      <div class="submit-wrap">
+        <p id="comment-login-message" tabindex="-1">Sign in to post.</p>
         <input
           type="text"
           id="cmt-nickname"
           autocomplete="off"
           class="cmt-input"
+          hidden
           readonly
           tabindex="-1"
           dir="auto"
           aria-label="Nickname"
         />
-      </div>
-      <div class="textarea-wrapper">
-        <div id="reply-indicator" class="reply-indicator" style="display: none;"></div>
-        <textarea
-          id="cmt-content"
-          autocomplete="off"
-          class="cmt-textarea"
-          placeholder="Leave your comment here. (Max 500 chars)"
-          aria-label="Leave your comment here. (Max 500 chars)"
-          maxlength="500"
-        ></textarea>
-        <div class="submit-wrap">
-          <button type="button" class="cmt-btn" onclick="postComment()">
-            Submit
-          </button>
-        </div>
+        <button type="button" class="cmt-btn" id="comment-submit" onclick="postComment()">
+          Submit
+        </button>
       </div>
     </div>
 

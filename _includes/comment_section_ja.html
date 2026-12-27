@@ -61,35 +61,34 @@
       </div>
     </div>
     <!-- Input Form Area -->
-    {% include comment_login.html %}
-    <div class="comment-form-container" hidden>
-      <div class="input-row">
+    <div class="comment-form-container">
+      <div id="reply-indicator" class="reply-indicator" style="display: none;"></div>
+      <textarea
+        id="cmt-content"
+        autocomplete="off"
+        class="cmt-textarea"
+        placeholder="ここにコメントを残してください。（最大500文字）"
+        aria-label="ここにコメントを残してください。（最大500文字）"
+        aria-describedby="comment-error comment-status"
+        maxlength="500"
+      ></textarea>
+      {% include comment_login.html %}
+      <div class="submit-wrap">
+        <p id="comment-login-message" tabindex="-1">投稿するにはログインしてください。</p>
         <input
           type="text"
           id="cmt-nickname"
           autocomplete="off"
           class="cmt-input"
+          hidden
           readonly
           tabindex="-1"
           dir="auto"
           aria-label="ニックネーム"
         />
-      </div>
-      <div class="textarea-wrapper">
-        <div id="reply-indicator" class="reply-indicator" style="display: none;"></div>
-        <textarea
-          id="cmt-content"
-          autocomplete="off"
-          class="cmt-textarea"
-          placeholder="ここにコメントを残してください。（最大500文字）"
-          aria-label="ここにコメントを残してください。（最大500文字）"
-          maxlength="500"
-        ></textarea>
-        <div class="submit-wrap">
-          <button type="button" class="cmt-btn" onclick="postComment()">
-            登録
-          </button>
-        </div>
+        <button type="button" class="cmt-btn" id="comment-submit" onclick="postComment()">
+          登録
+        </button>
       </div>
     </div>
 
