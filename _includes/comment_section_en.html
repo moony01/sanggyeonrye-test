@@ -5,7 +5,7 @@
     <!-- Card Header (Title + Share) -->
     <div class="card-header">
       <div class="card-title-group">
-        <h3 class="card-title">Leave a Comment</h3>
+        <h3 class="card-title"><label for="cmt-content">Leave a Comment</label></h3>
         <span class="card-count" id="comment-count">—</span>
       </div>
 
@@ -62,44 +62,33 @@
     </div>
     <!-- Input Form Area -->
     <div class="comment-form-container">
-      <div class="input-row">
-        <select id="cmt-facetype" class="cmt-input cmt-select" aria-label="Select Analysis Result (Optional)">
-          <option value="unknown">Result (optional)</option>
-          <option value="FREEPASS">Free Pass Type</option>
-          <option value="MOONJEON">Rejected Type</option>
-          <option value="etc">Other / Unknown</option>
-        </select>
+      <div id="reply-indicator" class="reply-indicator" style="display: none;"></div>
+      <textarea
+        id="cmt-content"
+        autocomplete="off"
+        class="cmt-textarea"
+        placeholder="Leave your comment here. (Max 500 chars)"
+        aria-label="Leave your comment here. (Max 500 chars)"
+        aria-describedby="comment-error comment-status"
+        maxlength="500"
+      ></textarea>
+      {% include comment_login.html %}
+      <div class="submit-wrap">
+        <p id="comment-login-message" tabindex="-1">Sign in to post.</p>
         <input
           type="text"
           id="cmt-nickname"
+          autocomplete="off"
           class="cmt-input"
-          placeholder="Nickname (Required)"
-          aria-label="Nickname (Required)"
-          maxlength="20"
+          hidden
+          readonly
+          tabindex="-1"
+          dir="auto"
+          aria-label="Nickname"
         />
-        <input
-          type="password"
-          id="cmt-password"
-          class="cmt-input"
-          placeholder="Password (for edit/delete)"
-          aria-label="Password (for edit/delete)"
-          maxlength="20"
-        />
-      </div>
-      <div class="textarea-wrapper">
-        <div id="reply-indicator" class="reply-indicator" style="display: none;"></div>
-        <textarea
-          id="cmt-content"
-          class="cmt-textarea"
-          placeholder="Leave your comment here. (Max 500 chars)"
-          aria-label="Leave your comment here. (Max 500 chars)"
-          maxlength="500"
-        ></textarea>
-        <div class="submit-wrap">
-          <button type="button" class="cmt-btn" onclick="postComment()">
-            Submit
-          </button>
-        </div>
+        <button type="button" class="cmt-btn" id="comment-submit" onclick="postComment()">
+          Submit
+        </button>
       </div>
     </div>
 

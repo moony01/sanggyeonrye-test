@@ -724,10 +724,10 @@ async function fnSaveResultImage() {
       downloadLink.click();
       document.body.removeChild(downloadLink);
       URL.revokeObjectURL(downloadUrl);
-      console.log("Image downloaded:", fileName);
+
     }
   } catch (error) {
-    console.error("결과 이미지 저장/공유 실패:", error);
+
     alert(getAlertMessage("imageFailed"));
   } finally {
     // 버튼 상태 복구
@@ -1003,6 +1003,12 @@ async function predict(isMale) {
     agency: getBarClass(className),
     percent: Math.round(probability * 100),
   }));
+  renderSgtResult(isMale);
+}
+
+let resultGender;
+function renderSgtResult(isMale) {
+  resultGender = isMale;
   const top = currentPredictions[0];
   const messages = getResultMessages(top.agency, isMale);
   currentAgency = top.agency;
@@ -1010,9 +1016,42 @@ async function predict(isMale) {
   currentResultExplain = messages.explain;
   currentResultCeleb = messages.celeb;
 
-  $("#result-title").text(currentResultTitle).removeClass("freepass reject").addClass(currentAgency);
-  $("#result-percent").text(top.percent + "%").removeClass("freepass reject").addClass(currentAgency);
+  for (const [id, value] of [["result-title", currentResultTitle], ["result-percent", top.percent + "%"]]) {
+    const element = document.getElementById(id);
+    element.textContent = value;
+    element.classList.remove("freepass", "reject");
+    element.classList.add(currentAgency);
+  }
   document.getElementById("result-explain").textContent = currentResultExplain;
   renderCelebrities(currentResultCeleb);
   renderRanking(document.getElementById("agency-ranking-list"));
+}
+
+// Called only for a same-tab login round trip. No photo, model input or generated text.
+function snapshotSgtResult() {
+  if (!currentResultTitle || document.getElementById("result-area").style.display === "none") return null;
+  return {
+    scores: ["freepass", "reject"].map(type => currentPredictions.find(p => p.agency === type)?.percent),
+    first: currentAgency,
+    male: resultGender,
+  };
+}
+
+function restoreSgtResult(saved) {
+  const types = ["freepass", "reject"];
+  if (!Array.isArray(saved?.scores) || saved.scores.length !== 2 ||
+      !saved.scores.every(n => Number.isInteger(n) && n >= 0 && n <= 100) ||
+      !types.includes(saved.first) || typeof saved.male !== "boolean") return false;
+
+  currentPredictions = types.map((agency, i) => ({ agency, percent: saved.scores[i] }));
+  if (saved.first === "reject") currentPredictions.reverse();
+  document.getElementById("gender").checked = saved.male;
+  renderSgtResult(saved.male);
+  document.querySelector(".image-upload-wrap").style.display = "none";
+  document.querySelector(".file-upload-content").style.display = "block";
+  document.getElementById("loading").style.display = "none";
+  document.getElementById("result-area").style.display = "block";
+  // The original photo is never carried through login. Ignore legacy dialog hints.
+  document.querySelector(".result-image-wrap").style.display = "none";
+  return true;
 }
