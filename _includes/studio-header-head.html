@@ -24,4 +24,31 @@
     }
   }
 </style>
+{% if page.layout == 'privacy' -%}
+<script defer src="/static/js/moony-auth.js"></script>
+{% endif -%}
 <script defer src="/static/js/moony-studio-header.js"></script>
+{% if page.layout == 'privacy' -%}
+<script>
+  // The public Studio header currently renders only the brand in the middle grid track.
+  document.addEventListener("DOMContentLoaded", () => {
+    const root = document.querySelector("moony-studio-header")?.shadowRoot;
+    const row = root?.querySelector(".home-header__inner");
+    if (!row || root.querySelector("moony-account") || !customElements.get("moony-account")) return;
+
+    const account = document.createElement("moony-account");
+    account.dataset.moonyAuth = "sanggyeonrye-test";
+    account.style.justifySelf = "end";
+
+    // Collapse the empty first track where the home header switches to two columns.
+    const placement = document.createElement("style");
+    placement.textContent = `
+      @media (max-width: 390px) {
+        .home-header__inner { grid-template-columns: 0 minmax(0, 1fr) auto; }
+      }
+    `;
+    root.append(placement);
+    row.append(account);
+  });
+</script>
+{% endif -%}
