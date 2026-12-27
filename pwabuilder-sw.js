@@ -25,7 +25,7 @@ if (workbox.navigationPreload.isSupported()) {
 }
 
 self.addEventListener('fetch', (event) => {
-  console.log("Fetch request for: ", event.request.url);
+  if (new URL(event.request.url).pathname.startsWith("/auth/")) return;
   if (event.request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
