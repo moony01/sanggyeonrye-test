@@ -23,6 +23,7 @@ test("the six release documents load the real model scripts, versioned assets an
   const scripts = ["app.js", "result-save.js", "comment.js"].map(file => "static/js/" + file);
   const assets = [...scripts, "static/css/main.css"];
   const digests = assets.map(path => createHash("sha256").update(read(path)).digest("hex").slice(0, 12));
+  const sharedDigest = createHash("sha256").update(readFileSync(process.env.FACE_CLIENT)).digest("hex").slice(0, 12);
   assert.equal(digests[2], "e6eacdcb4588");
   for (const lang of Object.keys(names)) {
     const html = read((lang === "ko" ? "" : lang + "/") + "index.html");
@@ -30,7 +31,7 @@ test("the six release documents load the real model scripts, versioned assets an
     assert.ok(html.includes('/@tensorflow/tfjs@latest/dist/tf.min.js'));
     assert.ok(html.includes('/@teachablemachine/image@latest/dist/teachablemachine-image.min.js'));
     const auth = html.indexOf('src="/auth/sgt.js"');
-    const shared = html.indexOf('src="/static/js/moony-face-results.js"');
+    const shared = html.indexOf('src="/static/js/moony-face-results.js?v=' + sharedDigest + '"');
     assert.ok(auth > 0 && shared > auth && shared < html.indexOf(scripts[1]));
     assets.forEach((asset, i) => assert.ok(html.includes(asset + "?v=" + digests[i] + '"')));
     assert.ok(!html.includes("?fixture"));

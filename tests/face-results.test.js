@@ -157,7 +157,7 @@ async function page({ lang = "ko", save = () => saved, login = () => {}, resume 
 test("all locales load the shared client and one result action without replacing the photo retry", () => {
   const layout = source("_layouts/default.html");
   assert.match(layout, /\/auth\/sgt\.js/);
-  assert.match(layout, /src="\/static\/js\/moony-face-results\.js".*static\/js\/result-save\.js/s);
+  assert.match(layout, /src="\/static\/js\/moony-face-results\.js\?v=6e41f6ecbccc".*static\/js\/result-save\.js/s);
   const area = source("_includes/result-area.html");
   assert.match(area, /id="result-save-status"[^>]*role="status"/);
   assert.equal(area.match(/id="result-save-action"/g)?.length, 1);
@@ -641,7 +641,7 @@ if (process.env.FACE_CLIENT) {
       first.action.click();
       await tick();
       assert.equal(first.calls.navigation.length, 1);
-      assert.match(first.calls.navigation[0], /^\/login\/#[-a-f0-9]{36}$/);
+      assert.match(first.calls.navigation[0], /^\/login\/\?v=face161#[-a-f0-9]{36}$/);
       const key = "moony.face.v1." + testId;
       const entry = JSON.parse(first.storage.get(key));
       assert.deepEqual(Object.keys(entry.result).sort(), ["completionId","displayName","resultType","testId"]);
