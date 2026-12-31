@@ -836,20 +836,86 @@
   overflow-wrap: anywhere;
 }
 
-.result-actions {
-  display: grid;
-  grid-auto-rows: 1fr;
-  gap: 10px;
-  max-width: 300px;
-  margin: 0 auto;
-  padding: 0 15px 10px;
+#result-area[data-recovering] > :not(.result-save) {
+  display: none;
 }
 
-.result-actions button {
+.result-save,
+.result-actions {
+  margin-inline: auto;
+  padding-inline: 15px;
+}
+
+.result-save {
+  max-width: 360px;
+  margin-bottom: 16px;
+  color: #5a3d4a;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+#result-save-action,
+.result-profile-link {
+  border-radius: 25px;
+  color: #fff;
+  background: #98324f;
+  font: inherit;
+  font-weight: bold;
+}
+
+#result-save-action,
+.result-actions {
+  max-width: 300px;
+}
+
+#result-save-action {
+  margin-top: 8px;
+  border: 0;
+  cursor: pointer;
+}
+
+.result-profile-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+}
+
+.result-profile-link:hover,
+#result-save-action:hover {
+  background: #76253c;
+}
+
+#result-save-action:focus-visible,
+.result-actions :focus-visible {
+  outline: 3px solid #35465d;
+  outline-offset: 3px;
+}
+
+.result-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 10px;
+  padding-bottom: 10px;
+}
+
+#result-save-action,
+.result-actions button,
+.result-profile-link {
   box-sizing: border-box;
   width: 100%;
   min-height: 48px;
-  padding-block: 12px;
+  padding: 12px 20px;
+  overflow-wrap: anywhere;
+}
+
+.result-actions button,
+.result-profile-link {
   margin: 0;
   font-size: 16px;
   line-height: 1.2;

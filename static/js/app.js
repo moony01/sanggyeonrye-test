@@ -7,7 +7,8 @@ let tmURL;
 const urlMale = "https://teachablemachine.withgoogle.com/models/8foToA5zL/"; // 상견례 남자용 모델
 const urlFemale = "https://teachablemachine.withgoogle.com/models/9zyVty-0p/"; // 상견례 여자용 모델
 let model;
-let langType = "";
+// Deferred comment restoration can run before DOMContentLoaded.
+let langType = document.documentElement.lang || location.pathname.split("/")[2];
 let langYn = "";
 let loc =
   window.location.href.split("/")[0] +
@@ -345,7 +346,6 @@ document.addEventListener("DOMContentLoaded", function () {
   var headerIcon = document.getElementById("header__icon");
   var siteCache = document.getElementById("site-cache");
   var body = document.body;
-  langType = location.pathname.split("/")[2];
 
   // if(!langType == "" || !langType == null || !langType == "ko") {
   //   document.getElementsByTagName("html")[0].setAttribute("lang", langType);
@@ -412,13 +412,17 @@ function fnChangeLang(lang) {
 //파일 업로드
 var loadingStartTime = 0;
 var MIN_LOADING_DURATION = 10000; // 메인 로딩 최소 10초
+let analysisRun = 0;
 
 function readURL(input) {
   if (!input.files || !input.files[0]) return;
 
+  window.SgtResultSave?.begin();
+  const run = ++analysisRun;
   const isMale = document.getElementById("gender").checked;
   const reader = new FileReader();
   function handleFailure() {
+    if (run !== analysisRun) return;
     clearInterval(progressInterval);
     progressInterval = null;
     input.value = "";
@@ -428,6 +432,7 @@ function readURL(input) {
   }
   reader.onerror = handleFailure;
   reader.onload = async function (e) {
+    if (run !== analysisRun) return;
     $(".image-upload-wrap").hide();
     $(".file-upload-content, #loading").show();
     $("#result-area").hide();
@@ -438,10 +443,12 @@ function readURL(input) {
 
     try {
       await document.getElementById("face-image").decode();
+      if (run !== analysisRun) return;
       await init(isMale);
-      await predict(isMale);
+      if (run !== analysisRun) return;
+      await predict(isMale, run);
       const elapsed = Date.now() - loadingStartTime;
-      setTimeout(completeAnalysis, Math.max(0, MIN_LOADING_DURATION - elapsed));
+      setTimeout(() => completeAnalysis(run), Math.max(0, MIN_LOADING_DURATION - elapsed));
     } catch (error) {
       handleFailure();
     }
@@ -509,7 +516,8 @@ function startProgressAnimation() {
 }
 
 // 분석 완료
-function completeAnalysis() {
+function completeAnalysis(run = analysisRun) {
+  if (run !== analysisRun) return;
   if (progressInterval) {
     clearInterval(progressInterval);
     progressInterval = null;
@@ -521,8 +529,10 @@ function completeAnalysis() {
   $("#step-text").text("분석 완료!");
 
   setTimeout(function () {
+    if (run !== analysisRun) return;
     $("#loading").hide();
     $("#result-area").show();
+    window.SgtResultSave?.complete();
 
     // 결과 화면 광고 로드
     try {
@@ -535,6 +545,7 @@ function completeAnalysis() {
 
 //파일 삭제버튼
 function removeUpload() {
+  window.SgtResultSave?.discard();
   //페이지 새로고침
   location.reload();
 }
@@ -996,8 +1007,9 @@ function renderRanking(list) {
   }
 }
 
-async function predict(isMale) {
+async function predict(isMale, run = analysisRun) {
   const prediction = await model.predict(document.getElementById("face-image"), false);
+  if (run !== analysisRun) return;
   prediction.sort((a, b) => b.probability - a.probability);
   currentPredictions = prediction.map(({ className, probability }) => ({
     agency: getBarClass(className),
@@ -1009,6 +1021,7 @@ async function predict(isMale) {
 let resultGender;
 function renderSgtResult(isMale) {
   resultGender = isMale;
+  showSgtDetails(true);
   const top = currentPredictions[0];
   const messages = getResultMessages(top.agency, isMale);
   currentAgency = top.agency;
@@ -1029,7 +1042,7 @@ function renderSgtResult(isMale) {
 
 // Called only for a same-tab login round trip. No photo, model input or generated text.
 function snapshotSgtResult() {
-  if (!currentResultTitle || document.getElementById("result-area").style.display === "none") return null;
+  if (!currentResultTitle || !currentPredictions.length || document.getElementById("result-area").style.display === "none") return null;
   return {
     scores: ["freepass", "reject"].map(type => currentPredictions.find(p => p.agency === type)?.percent),
     first: currentAgency,
@@ -1053,5 +1066,52 @@ function restoreSgtResult(saved) {
   document.getElementById("result-area").style.display = "block";
   // The original photo is never carried through login. Ignore legacy dialog hints.
   document.querySelector(".result-image-wrap").style.display = "none";
+  return true;
+}
+
+function showSgtDetails(visible) {
+  for (const selector of [".result-image-wrap", ".result-agency-ranking"]) {
+    document.querySelector(selector).style.display = visible ? "" : "none";
+  }
+  for (const id of ["result-percent", "result-explain", "result-artists"]) {
+    document.getElementById(id).style.display = visible ? "" : "none";
+  }
+}
+
+function clearSgtResult() {
+  ++analysisRun;
+  clearInterval(progressInterval);
+  progressInterval = null;
+  currentPredictions = [];
+  resultGender = undefined;
+  currentAgency = currentResultTitle = currentResultExplain = currentResultCeleb = "";
+  for (const id of ["result-title", "result-percent", "result-explain", "result-artists-title"]) {
+    document.getElementById(id).textContent = "";
+  }
+  document.getElementById("result-artists-list").replaceChildren();
+  document.getElementById("agency-ranking-list").replaceChildren();
+  document.getElementById("face-image").removeAttribute("src");
+  document.getElementById("analyzing-image").removeAttribute("src");
+  document.querySelector(".file-upload-input").value = "";
+  document.querySelector(".image-upload-wrap").style.display = "";
+  document.querySelector(".file-upload-content").style.display = "none";
+  document.getElementById("loading").style.display = "none";
+  document.getElementById("result-area").style.display = "none";
+}
+
+function restoreSgtSummary(saved) {
+  if (!["freepass", "reject"].includes(saved?.resultType) ||
+      saved.displayName !== getResultMessages(saved.resultType, false).title) return false;
+  clearSgtResult();
+  currentAgency = saved.resultType;
+  currentResultTitle = saved.displayName;
+  const title = document.getElementById("result-title");
+  title.textContent = currentResultTitle;
+  title.classList.remove("freepass", "reject");
+  title.classList.add(currentAgency);
+  showSgtDetails(false);
+  document.querySelector(".image-upload-wrap").style.display = "none";
+  document.querySelector(".file-upload-content").style.display = "block";
+  document.getElementById("result-area").style.display = "block";
   return true;
 }

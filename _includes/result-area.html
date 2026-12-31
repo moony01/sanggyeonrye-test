@@ -26,6 +26,11 @@
     <div id="agency-ranking-list"></div>
   </section>
 
+  <div class="result-save">
+    <p id="result-save-status" role="status" aria-atomic="true" tabindex="-1"></p>
+    <button type="button" id="result-save-action" aria-describedby="result-save-status" hidden></button>
+  </div>
+
   <div class="result-actions">
     <button type="button" class="try-again-btn" onclick="removeUpload()">
       <span class="try-again-text">{{ include.retry }}</span>
