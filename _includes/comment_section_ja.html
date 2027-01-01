@@ -63,6 +63,17 @@
     <!-- Input Form Area -->
     <div class="comment-form-container">
       <div id="reply-indicator" class="reply-indicator" style="display: none;"></div>
+      <input
+        type="text"
+        id="cmt-nickname"
+        autocomplete="off"
+        class="cmt-input"
+        hidden
+        readonly
+        tabindex="-1"
+        dir="auto"
+        aria-label="ニックネーム"
+      />
       <textarea
         id="cmt-content"
         autocomplete="off"
@@ -75,17 +86,6 @@
       {% include comment_login.html %}
       <div class="submit-wrap">
         <p id="comment-login-message" tabindex="-1">投稿するにはログインしてください。</p>
-        <input
-          type="text"
-          id="cmt-nickname"
-          autocomplete="off"
-          class="cmt-input"
-          hidden
-          readonly
-          tabindex="-1"
-          dir="auto"
-          aria-label="ニックネーム"
-        />
         <button type="button" class="cmt-btn" id="comment-submit" onclick="postComment()">
           登録
         </button>
