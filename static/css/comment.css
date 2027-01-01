@@ -147,12 +147,12 @@
   padding: 3px 0;
 }
 .cmt-input {
-  justify-self: start;
+  display: block;
   width: min(100%, 26ch);
   min-width: 0;
   max-width: 100%;
   min-height: 30px;
-  margin: 0;
+  margin: 0 0 8px;
   padding: 2px 8px;
   border: 1px solid var(--cmt-border);
   border-radius: 6px;
@@ -169,6 +169,8 @@
   }
 }
 .submit-wrap .cmt-btn {
+  grid-column: -2 / -1;
+  justify-self: end;
   min-width: 94px;
   min-height: 48px;
   padding: 8px 24px;
@@ -190,9 +192,6 @@
   .submit-wrap {
     grid-template-columns: minmax(0, 1fr);
     margin-top: 9px;
-  }
-  .submit-wrap .cmt-btn {
-    width: 100%;
   }
 }
 .cmt-btn {
